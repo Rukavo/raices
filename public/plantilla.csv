@@ -1,0 +1,4 @@
+ID,Gen,Name,Last Name 1,Last Name 2,Nickname,Gender,Day of Birth,Month of Birth,Year of Birth,Place of Birth,Country of Birth,ID Partner,ID Parent 1,ID Parent 2,Profession,Day of Death,Month of Death,Year of Death,Studies 1,Studies 2,Stories,Partner Status
+P001,,Ana,Rivera,Soler,,F,14,5,1965,Madrid,España,P002,,,Arquitecta,,,,Arquitectura,,Datos ficticios de ejemplo,married
+P002,,Luis,Castro,Vidal,,M,,,1963,Sevilla,España,P001,,,Profesor,,,,,,,married
+P003,,Clara,Castro,Rivera,,F,,,1992,Barcelona,España,,P002,P001,Diseñadora,,,,Diseño,,,

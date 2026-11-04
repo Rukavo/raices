@@ -1,0 +1,14 @@
+node_modules/
+dist/
+release/
+test-results/
+.private/
+.runtime/
+.npm-cache/
+*.tsbuildinfo
+android/.gradle/
+android/local.properties
+android/**/build/
+android/.idea/
+*.keystore
+*.jks

@@ -1,0 +1,78 @@
+{
+  "name": "raices",
+  "version": "1.6.0",
+  "private": true,
+  "description": "Offline family tree editor for Windows, in English and Spanish",
+  "author": "Raíces",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "test:ui": "node scripts/smoke.mjs",
+    "test:arrangement": "node scripts/test-stable-arrangement.mjs",
+    "test:collection": "node scripts/test-collection.mjs",
+    "test:interface": "node scripts/test-interface.mjs",
+    "test:i18n": "node scripts/test-i18n.mjs",
+    "test:desktop": "node scripts/test-desktop.mjs",
+    "desktop": "npm run build && electron .",
+    "package:windows": "npm run build && electron-builder --win portable --publish never"
+  },
+  "build": {
+    "appId": "app.raices.family",
+    "productName": "Raices",
+    "directories": {
+      "output": "release/windows"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "public/icon.png",
+      "signExecutable": false
+    },
+    "portable": {
+      "artifactName": "Raices-${version}-Windows.exe"
+    }
+  },
+  "dependencies": {
+    "@capacitor/android": "8.5.3",
+    "@capacitor/core": "8.5.3",
+    "@capacitor/filesystem": "8.1.5",
+    "@capacitor/share": "8.0.3",
+    "@dagrejs/dagre": "3.1.3",
+    "@xyflow/react": "12.12.0",
+    "idb": "8.0.4",
+    "jszip": "3.10.2",
+    "lucide-react": "1.62.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.3",
+    "@playwright/test": "1.64.1",
+    "@types/dagre": "0.7.54",
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "electron": "45.0.0",
+    "electron-builder": "26.18.0",
+    "prettier": "3.9.10",
+    "sharp": "0.35.5",
+    "typescript": "7.0.2",
+    "vite": "8.3.5",
+    "vitest": "5.0.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rukavo/raices.git"
+  },
+  "homepage": "https://github.com/Rukavo/raices"
+}
