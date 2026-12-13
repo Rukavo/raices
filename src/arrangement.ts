@@ -1,14 +1,15 @@
+import { buildLayout, layoutSize, type TreeLayout } from "./layout";
+import { validateTree, type FamilyTree, type TreeOrientation } from "./model";
 import {
-  buildLayout,
-  CARD_HEIGHT,
-  CARD_WIDTH,
-  type TreeLayout,
-} from "./layout";
-import { validateTree, type FamilyTree } from "./model";
+  automaticPosition,
+  layoutPoint,
+  orientationOf,
+  orientations,
+  positionField,
+} from "./layoutAxes";
 import type { Point } from "./routing";
 
 const GAP = 56;
-const STEP = CARD_WIDTH + GAP;
 
 /** Capture rendered coordinates, including legacy preferences, without mutating the tree. */
 export function rememberPositions(
@@ -18,24 +19,33 @@ export function rememberPositions(
   const positions = new Map(
     layout.nodes.map((node) => [node.id, node.position]),
   );
+  const orientation = orientationOf(tree);
+  const key = positionField(orientation);
   return {
     ...tree,
-    people: tree.people.map((person) => {
-      const { layoutOffset, ...rest } = person;
-      return { ...rest, layoutPosition: { ...positions.get(person.id)! } };
-    }),
+    people: tree.people.map((person) => ({
+      ...automaticPosition(person, orientation),
+      [key]: { ...positions.get(person.id)! },
+    })),
   };
 }
 
 /** The closest vacant horizontal slot on a fixed row. Ties prefer the right. */
-function freeX(desired: number, y: number, occupied: Point[]): number {
-  const row = occupied.filter((p) => Math.abs(p.y - y) < CARD_HEIGHT + 24);
-  const candidates = [desired, ...row.flatMap((p) => [p.x + STEP, p.x - STEP])];
+function freeX(
+  desired: number,
+  y: number,
+  occupied: Point[],
+  width: number,
+  height: number,
+): number {
+  const step = width + GAP;
+  const row = occupied.filter((p) => Math.abs(p.y - y) < height + 24);
+  const candidates = [desired, ...row.flatMap((p) => [p.x + step, p.x - step])];
   candidates.sort(
     (a, b) => Math.abs(a - desired) - Math.abs(b - desired) || b - a,
   );
   return candidates.find((x) =>
-    row.every((p) => Math.abs(p.x - x) >= STEP - 0.001),
+    row.every((p) => Math.abs(p.x - x) >= step - 0.001),
   )!;
 }
 
@@ -46,10 +56,36 @@ export function placeNewRelative(
   relation: string,
   referenceId: string,
 ): FamilyTree {
-  const layout = buildLayout(before);
-  const remembered = rememberPositions(before, layout);
+  let result = next;
+  for (const orientation of orientations)
+    result = placeInOrientation(
+      before,
+      result,
+      personId,
+      relation,
+      referenceId,
+      orientation,
+    );
+  validateTree(result);
+  return result;
+}
+
+function placeInOrientation(
+  before: FamilyTree,
+  next: FamilyTree,
+  personId: string,
+  relation: string,
+  referenceId: string,
+  orientation: TreeOrientation,
+): FamilyTree {
+  const layout = buildLayout({ ...before, orientation });
+  const { width, height } = layoutSize(orientation);
+  const key = positionField(orientation);
   const positions = new Map(
-    remembered.people.map((p) => [p.id, p.layoutPosition!]),
+    layout.nodes.map((node) => [
+      node.id,
+      layoutPoint(node.position, orientation),
+    ]),
   );
   const reference = positions.get(referenceId);
   const rows = [...new Set([...positions.values()].map((p) => p.y))].sort(
@@ -58,29 +94,29 @@ export function placeNewRelative(
   let desired = reference?.x ?? 40;
   let y = reference?.y ?? rows[0] ?? 34;
   if (reference && relation === "child")
-    y =
-      rows.find((row) => row > reference.y) ?? reference.y + CARD_HEIGHT + 150;
+    y = rows.find((row) => row > reference.y) ?? reference.y + height + 150;
   else if (reference && relation === "parent")
     y =
       rows.filter((row) => row < reference.y).at(-1) ??
-      reference.y - CARD_HEIGHT - 150;
+      reference.y - height - 150;
   else if (relation === "none" && positions.size)
     desired =
       Math.max(
         ...[...positions.values()].filter((p) => p.y === y).map((p) => p.x),
-      ) + STEP;
-  const layoutPosition = { x: freeX(desired, y, [...positions.values()]), y };
-  const result = {
+      ) +
+      width +
+      GAP;
+  positions.set(personId, {
+    x: freeX(desired, y, [...positions.values()], width, height),
+    y,
+  });
+  return {
     ...next,
     people: next.people.map((person) => ({
-      ...person,
-      layoutOffset: undefined,
-      layoutPosition:
-        person.id === personId ? layoutPosition : positions.get(person.id),
+      ...automaticPosition(person, orientation),
+      [key]: layoutPoint(positions.get(person.id)!, orientation),
     })),
   };
-  validateTree(result);
-  return result;
 }
 
 /** Move only the selection by one common delta. Snap collisions as a rigid group. */
@@ -88,18 +124,25 @@ export function groupDelta(
   layout: TreeLayout,
   ids: Set<string>,
   desired: number,
+  orientation: TreeOrientation = "vertical",
 ): number {
   if (!Number.isFinite(desired)) return 0;
-  const moving = layout.nodes.filter((n) => ids.has(n.id));
-  const stationary = layout.nodes.filter((n) => !ids.has(n.id));
+  const { width, height } = layoutSize(orientation);
+  const step = width + GAP;
+  const nodes = layout.nodes.map((n) => ({
+    id: n.id,
+    position: layoutPoint(n.position, orientation),
+  }));
+  const moving = nodes.filter((n) => ids.has(n.id));
+  const stationary = nodes.filter((n) => !ids.has(n.id));
   if (!moving.length) return 0;
   let intervals: { left: number; right: number }[] = [];
   for (const node of moving)
     for (const other of stationary)
-      if (Math.abs(node.position.y - other.position.y) < CARD_HEIGHT + 24)
+      if (Math.abs(node.position.y - other.position.y) < height + 24)
         intervals.push({
-          left: other.position.x - node.position.x - STEP,
-          right: other.position.x - node.position.x + STEP,
+          left: other.position.x - node.position.x - step,
+          right: other.position.x - node.position.x + step,
         });
   intervals.sort((a, b) => a.left - b.left);
   const merged: typeof intervals = [];
@@ -128,22 +171,18 @@ export function movePeople(
   desired: number,
 ): FamilyTree {
   const layout = buildLayout(tree);
-  const delta = groupDelta(layout, ids, desired);
+  const orientation = orientationOf(tree);
+  const key = positionField(orientation);
+  const delta = groupDelta(layout, ids, desired, orientation);
   if (!delta) return tree;
   const remembered = rememberPositions(tree, layout);
   const result = {
     ...remembered,
-    people: remembered.people.map((p) =>
-      ids.has(p.id)
-        ? {
-            ...p,
-            layoutPosition: {
-              x: p.layoutPosition!.x + delta,
-              y: p.layoutPosition!.y,
-            },
-          }
-        : p,
-    ),
+    people: remembered.people.map((p) => {
+      if (!ids.has(p.id)) return p;
+      const { x, y } = layoutPoint(p[key]!, orientation);
+      return { ...p, [key]: layoutPoint({ x: x + delta, y }, orientation) };
+    }),
   };
   validateTree(result);
   return result;

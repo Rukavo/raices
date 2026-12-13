@@ -69,8 +69,9 @@ describe("Stable arrangements", () => {
     for (let i = 0; i < 12; i++) {
       const before = coordinates(tree);
       tree = addRelatedPerson(tree, person(`sibling-${i}`), "sibling", "mateo");
+      const after = coordinates(tree);
       for (const [id, position] of before)
-        expect(coordinates(tree).get(id)).toEqual(position);
+        expect(after.get(id)).toEqual(position);
       noOverlap(tree);
     }
   });

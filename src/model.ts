@@ -1,6 +1,14 @@
 import { t, getLanguage } from "./i18n";
 export type FamilyDate = { day?: number; month?: number; year?: number };
-export type ViewMode = "modern" | "classic" | "minimal";
+export const viewModes = [
+  "modern",
+  "classic",
+  "parchment",
+  "constellation",
+  "minimal",
+] as const;
+export type ViewMode = (typeof viewModes)[number];
+export type TreeOrientation = "vertical" | "horizontal";
 export type Person = {
   id: string;
   name: string;
@@ -22,6 +30,7 @@ export type Person = {
   placeholder?: boolean;
   layoutOffset?: number;
   layoutPosition?: { x: number; y: number };
+  horizontalLayoutPosition?: { x: number; y: number };
   extras: Record<string, string>;
 };
 export type Partnership = {
@@ -43,6 +52,7 @@ export type FamilyTree = {
   updatedAt: string;
   isDemo: boolean;
   viewMode?: ViewMode;
+  orientation?: TreeOrientation;
 };
 export const uid = () => crypto.randomUUID();
 export function emptyPerson(id: string = uid()): Person {
@@ -216,11 +226,13 @@ export function validateTree(tree: FamilyTree): void {
     throw new Error(t("Los metadatos del árbol no tienen un formato válido."));
   if (!Array.isArray(tree.people) || !Array.isArray(tree.partnerships))
     throw new Error(t("El archivo no contiene un árbol válido."));
-  if (
-    tree.viewMode !== undefined &&
-    !["modern", "classic", "minimal"].includes(tree.viewMode)
-  )
+  if (tree.viewMode !== undefined && !viewModes.includes(tree.viewMode))
     throw new Error(t("El modo de visualización no es válido."));
+  if (
+    tree.orientation !== undefined &&
+    !["vertical", "horizontal"].includes(tree.orientation)
+  )
+    throw new Error(t("La orientación del árbol no es válida."));
   if (tree.people.length > 10000)
     throw new Error(
       t("El límite de esta versión es de 10.000 personas por árbol."),
@@ -243,19 +255,21 @@ export function validateTree(tree: FamilyTree): void {
     if (!p || typeof p.id !== "string" || !p.id || ids.has(p.id))
       throw new Error(t("Identificador vacío o repetido: {0}.", [p?.id ?? ""]));
     ids.add(p.id);
-    if (
-      p.layoutPosition !== undefined &&
-      (!p.layoutPosition ||
-        typeof p.layoutPosition !== "object" ||
-        Array.isArray(p.layoutPosition) ||
-        [p.layoutPosition.x, p.layoutPosition.y].some(
+    for (const position of [p.layoutPosition, p.horizontalLayoutPosition]) {
+      if (position === undefined) continue;
+      if (
+        !position ||
+        typeof position !== "object" ||
+        Array.isArray(position) ||
+        [position.x, position.y].some(
           (value) =>
             typeof value !== "number" ||
             !Number.isFinite(value) ||
             Math.abs(value) > 1000000,
-        ))
-    )
-      throw new Error(t("La posición de {0} no es válida.", [p.id]));
+        )
+      )
+        throw new Error(t("La posición de {0} no es válida.", [p.id]));
+    }
     if (
       p.layoutOffset !== undefined &&
       (typeof p.layoutOffset !== "number" ||

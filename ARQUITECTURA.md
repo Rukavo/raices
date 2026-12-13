@@ -1,10 +1,22 @@
 # Raíces: arquitectura y estado del proyecto
 
-Revisión del código y ampliación funcional: 4 de noviembre de 2026. Versión 1.6.0 para Windows y Android.
+Versión 1.9.0 para Windows y Android, 13 de diciembre de 2026.
 
 ## Visión general
 
 Aplicación local de genealogía, en español e inglés, con una única base de interfaz React y TypeScript. Vite genera `dist/`; Electron utiliza esa compilación en Windows y Capacitor la integra en Android. No hay servidor, cuentas, API de negocio ni sincronización entre dispositivos. Cada instalación conserva una colección de árboles en IndexedDB, con un único árbol abierto. Los ZIP permiten trasladarlos y conservar copias independientes.
+
+## Estilos del árbol
+
+`FamilyTree.viewMode` conserva el estilo en la colección y en las copias ZIP. `viewModes` en `src/model.ts` define las opciones que comparten el selector y la validación. Al abrir un árbol sin estilo se usa Moderno. El valor `parchment` se admite desde 1.9.0 y `constellation` desde 1.8.0. Para enviar una copia a una de esas versiones se puede elegir otro estilo antes de exportar.
+
+`src/treeThemes.css` y los SVG locales de `src/art/` definen el acabado de Clásico, Pergamino y Constelación. Las fichas mantienen un tamaño de 208 × 104 en ambos ejes. `src/graphAppearance.tsx` asigna colores por familia y redondea las ramas clásicas sin desplazar sus bifurcaciones. El encuadre reserva espacio para los controles según el alto real de la barra. El color de una familia se conserva en su vista ampliada.
+
+## Orientación del árbol
+
+`FamilyTree.orientation` guarda la vista activa. La vista vertical conserva `Person.layoutPosition` y la compatibilidad con `layoutOffset`. La vista horizontal usa `Person.horizontalLayoutPosition`. Los árboles de versiones anteriores se abren en vertical. Los campos nuevos son opcionales y forman parte de la colección local y del manifiesto ZIP.
+
+`layoutAxes.ts` proyecta coordenadas sobre los ejes comunes de colocación y enrutamiento. En horizontal, el cálculo intercambia las dimensiones de las fichas y se presentan las rutas proyectadas a pantalla. Las fichas conservan sus dimensiones y el texto se lee en su posición habitual. Al arrastrar se fija el eje generacional. Las altas y las copias de selecciones calculan ambas distribuciones, y restablecer elimina las posiciones manuales de la vista activa.
 
 ## Idiomas (1.6.0)
 
@@ -88,7 +100,7 @@ Las vistas compactas utilizan una proyección temporal: guardan el origen compac
 - Explorar el diagrama completo, una rama o una familia; consultar listas de personas y tarjetas de recuerdos.
 - La rama personal incluye ascendientes, descendientes, hermanos (también medio hermanos con un progenitor conocido en común) y parejas. `model.branchOf` calcula el filtro sin modificar el árbol ni extender la descendencia a sobrinos.
 - Zoom, desplazamiento, minimapa, selección con Ctrl/Cmd, recuadro con Mayús, modo táctil y movimiento de grupos.
-- Estilos moderno, clásico y minimalista; restablecimiento explícito de la distribución automática.
+- Estilos Moderno, Clásico, Pergamino, Constelación y Minimalista con restablecimiento explícito de la distribución automática.
 - Importar `.xlsx`, `.xls` y CSV, con cabeceras en español/inglés, campos adicionales y fichas pendientes para referencias sin registro.
 - Revisar una importación antes de sustituir o combinar. La combinación rechaza IDs repetidos y no resuelve conflictos automáticamente.
 - Exportar/restaurar ZIP con fotografías, relaciones, estilo y posiciones; compartir mediante el sistema en Android.

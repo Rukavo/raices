@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 316" fill="none">
+  <defs>
+    <g id="leaf" stroke="#435932" stroke-width="1.1">
+      <path d="M0 0Q6-19 53-18Q22 6 0 0Z" fill="#748860" fill-opacity=".4"/>
+      <path d="M-5 4Q13-6 48-17M12-4l9-8M20-7l10-7M28-10l11-6M13-4l10-1M22-7l9-1M33-11l7-1" stroke-width=".85"/>
+    </g>
+    <g id="twig">
+      <path d="M0 0Q38-45 100-49" stroke="#435932" stroke-width="2"/>
+      <use href="#leaf" transform="translate(10 -10) rotate(-52)"/>
+      <use href="#leaf" transform="translate(17 -16) rotate(124) scale(-1 1)"/>
+      <use href="#leaf" transform="translate(34 -27) rotate(-42)"/>
+      <use href="#leaf" transform="translate(44 -33) rotate(145) scale(-1 1)"/>
+      <use href="#leaf" transform="translate(62 -40) rotate(-25)"/>
+      <use href="#leaf" transform="translate(71 -44) rotate(154) scale(-1 1)"/>
+      <use href="#leaf" transform="translate(85 -47) rotate(-8)"/>
+      <use href="#leaf" transform="translate(100 -49) rotate(15) scale(.92)"/>
+      <ellipse cx="46" cy="-18" rx="6" ry="9" fill="#445737" transform="rotate(-20 46 -18)"/>
+      <path d="M44-31l1 7m-2 2q-2 3 0 6" stroke="#fff4d6" stroke-width="1.6"/>
+    </g>
+  </defs>
+  <path d="M-20 354Q17 209 125 129Q183 80 268 88" stroke="#435932" stroke-width="3.5"/>
+  <use href="#twig" transform="translate(7 270) rotate(-57) scale(1.05)"/>
+  <use href="#twig" transform="translate(48 207) rotate(38) scale(.95)"/>
+  <use href="#twig" transform="translate(84 165) rotate(-49) scale(.94)"/>
+  <use href="#twig" transform="translate(136 120) rotate(25)"/>
+  <use href="#twig" transform="translate(163 105) rotate(-15) scale(.85)"/>
+  <use href="#twig" transform="translate(17 252) rotate(53) scale(.82)"/>
+</svg>

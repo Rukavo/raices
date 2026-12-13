@@ -95,6 +95,7 @@
   "Se conservarán las fichas existentes. Los IDs deben ser diferentes.": "Existing profiles will be kept. IDs must be different.",
   "Elegir otro archivo": "Choose another file",
   "Importar árbol": "Import tree",
+  "Árbol importado.": "Tree imported.",
   "Restaurar árbol": "Restore tree",
   "Guardando importación…": "Saving import…",
   "Elige un archivo o arrástralo aquí": "Choose a file or drag it here",
@@ -300,6 +301,8 @@
   "Modo de visualización": "Display mode",
   "Moderno": "Modern",
   "Clásico": "Classic",
+  "Pergamino": "Parchment",
+  "Constelación": "Constellation",
   "Minimalista": "Minimal",
   "Filtrar conexiones por familia": "Filter connections by family",
   "Todas las conexiones": "All connections",
@@ -318,5 +321,9 @@
   "Toca las fichas y arrástralas juntas": "Tap profiles and drag them together",
   "Mueve el grupo sin cambiar sus generaciones": "Move the group within its generation rows",
   " y ": " and ",
-  "Idioma": "Language"
+  "Idioma": "Language",
+  "Orientación del árbol": "Tree orientation",
+  "La orientación del árbol no es válida.": "The tree orientation is invalid.",
+  "Vertical": "Vertical",
+  "Horizontal": "Horizontal"
 }

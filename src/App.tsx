@@ -56,12 +56,13 @@ import {
 } from "./model";
 import { demoTree } from "./demo";
 import { deleteStoredTree, loadTree, saveTree } from "./storage";
-import { mergeTrees, readSpreadsheet, type ImportResult } from "./import";
+import { readSpreadsheet, type ImportResult } from "./import";
 import { exportBackup, readBackup } from "./backup";
 import { buildLayout } from "./layout";
 import { addRelatedPerson, type NewRelation } from "./familyActions";
 import { movePeople } from "./arrangement";
-import { treeFromSelection } from "./selection";
+import { addSelectionToTree, treeFromSelection } from "./selection";
+import { automaticPosition, orientationOf, positionField } from "./layoutAxes";
 
 type Preview = ImportResult & { backup: boolean; filename: string };
 type Toast = { message: string; error?: boolean; undoable?: boolean } | null;
@@ -416,7 +417,11 @@ export default function App() {
   const undo = () => {
     const previous = history.current.pop();
     if (!previous) return;
-    setTree(previous);
+    setTree(
+      tree?.id === previous.id
+        ? { ...previous, orientation: tree.orientation }
+        : previous,
+    );
     setHistoryCount(history.current.length);
     setBranch(null);
     setSelected(null);
@@ -486,6 +491,15 @@ export default function App() {
     [
       tree?.people.map((p) => `${p.id}:${p.parents.join(",")}`).join("|"),
       tree?.partnerships.map((r) => `${r.a}:${r.b}`).join("|"),
+      tree?.orientation,
+      tree?.people
+        .map(
+          (p) =>
+            p[positionField(orientationOf(tree))]?.[
+              orientationOf(tree) === "horizontal" ? "x" : "y"
+            ],
+        )
+        .join("|"),
     ],
   );
   const person = tree?.people.find((p) => p.id === selected);
@@ -881,6 +895,11 @@ export default function App() {
               onViewModeChange={(viewMode) => {
                 if (viewMode !== tree.viewMode) commit({ ...tree, viewMode });
               }}
+              onOrientationChange={(orientation) => {
+                if (orientation === orientationOf(tree)) return;
+                setFocusId(null);
+                setTree({ ...tree, orientation });
+              }}
               onDeselect={() => setSelected(null)}
               onSaveSelection={(ids) => {
                 try {
@@ -897,10 +916,9 @@ export default function App() {
               onResetLayout={() =>
                 commit({
                   ...tree,
-                  people: tree.people.map((p) => {
-                    const { layoutOffset, layoutPosition, ...rest } = p;
-                    return rest;
-                  }),
+                  people: tree.people.map((p) =>
+                    automaticPosition(p, orientationOf(tree)),
+                  ),
                 })
               }
             />
@@ -1245,7 +1263,7 @@ export default function App() {
                     try {
                       const incoming =
                         importMode === "merge"
-                          ? mergeTrees(tree, preview.tree)
+                          ? addSelectionToTree(tree, preview.tree)
                           : preview.tree;
                       if (persistenceEnabled) await persist(tree);
                       if (commit(incoming)) {
@@ -1257,7 +1275,7 @@ export default function App() {
                         setView("tree");
                         setPreview(null);
                         setShowImport(false);
-                        notify("Árbol importado.", false, true);
+                        notify(t("Árbol importado."), false, true);
                       }
                     } catch (error) {
                       notify((error as Error).message, true);

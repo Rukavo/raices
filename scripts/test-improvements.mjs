@@ -134,7 +134,10 @@ try {
   small.on("pageerror", (e) => errors.push(e.message));
   await small.goto(base);
   await small.locator(".person-card").first().waitFor();
-  await small.getByText("70%", { exact: true }).waitFor();
+  // The initial zoom adapts to the number of rows in the mobile toolbar.
+  await expect(small.locator(".canvas-controls span")).toHaveText(
+    /^(4[5-9]|[56]\d|70)%$/,
+  );
   const smallSelector = small.getByLabel("Filtrar conexiones por familia");
   await smallSelector.selectOption(familyId);
   await expect(small.locator(".react-flow__edge-family")).toHaveCount(1);

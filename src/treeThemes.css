@@ -1,0 +1,481 @@
+/* Tree styles are scoped to the canvas. All cards keep the same routing box. */
+.theme-classic {
+  isolation: isolate;
+  --tree-ground: #f3f0e2;
+  --tree-union: #996623;
+  --panel: #fffdf4;
+  --panel-stroke: #c8ba96;
+  --panel-ink: #3c513c;
+  --panel-muted: #645938;
+  --panel-hover: #ede8d3;
+  --highlight: #20694d;
+  --on-highlight: #fffef4;
+  --halo: #29674c28;
+  --map-active: #21573d;
+  --map-person: #b7ad88;
+  --map-mask: #e9e4ceaa;
+  --family-sample: #476549;
+  background: radial-gradient(
+    ellipse at center,
+    #faf8ef,
+    var(--tree-ground) 70%,
+    #eae6d3
+  );
+}
+.theme-classic::before,
+.theme-classic::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(27%, 290px);
+  aspect-ratio: 1;
+  background: url("./art/olive.svg") no-repeat bottom left / contain;
+  pointer-events: none;
+  opacity: 0.14;
+}
+.theme-classic::before {
+  bottom: 0;
+  left: 0;
+}
+.theme-classic::after {
+  right: 0;
+  top: 0;
+  transform: rotate(180deg);
+}
+.theme-classic .person-card {
+  background: linear-gradient(
+    110deg,
+    #f8f0d9,
+    #fffdf5 30%,
+    #fffdf5 70%,
+    #f9f2df
+  );
+  border-color: #9c824a;
+  box-shadow:
+    0 2px 3px #574e2921,
+    0 6px 12px #69522810;
+  border-radius: 5px;
+  padding: 9px 13px 9px 18px;
+  gap: 17px;
+}
+.scroll-frame {
+  position: absolute;
+  inset: -1px;
+  background: url("./art/bookplate.svg") center / cover;
+  pointer-events: none;
+}
+.theme-classic .person-card .avatar {
+  background: radial-gradient(ellipse at 38% 26%, #396a54, #194839);
+  color: #fff2ce;
+  width: 46px;
+  height: 46px;
+  transform: translateY(-5px);
+  border-radius: 50%;
+  font-family: Georgia, "Noto Serif", serif;
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+.theme-classic .person-card-text {
+  font-family: Georgia, "Noto Serif", serif;
+}
+.theme-classic .person-card-text strong {
+  color: #183e31;
+  font-weight: 700;
+}
+.theme-classic .person-card-text > span {
+  color: #484028;
+}
+.theme-classic .person-card-text small {
+  color: #745523;
+  font-family: "Segoe UI", sans-serif;
+}
+.theme-classic .family-marker {
+  font-family: Georgia, "Noto Serif", serif;
+  border-color: #a38b50;
+  border-radius: 50%;
+}
+.branch-leaves {
+  pointer-events: none;
+}
+
+.theme-constellation {
+  color-scheme: dark;
+  --tree-ground: #111f37;
+  --tree-union: #ffce89;
+  --sky-card: #1b3050;
+  --panel: #1a2d49;
+  --panel-stroke: #465f80;
+  --panel-ink: #ebf3ff;
+  --panel-muted: #c1d0e7;
+  --panel-hover: #304968;
+  --highlight: #8dece5;
+  --on-highlight: #14324a;
+  --halo: #79ebf229;
+  --map-active: #92f4e3;
+  --map-person: #94abd3;
+  --map-mask: #0e192caa;
+  --family-sample: linear-gradient(
+    90deg,
+    #76e3d4 33%,
+    #91bdff 33% 66%,
+    #c5a6ff 66%
+  );
+  background:
+    url("./art/sky.svg") center / 484px 382px repeat,
+    radial-gradient(ellipse at 5% 93%, #213d52 0, transparent 53%),
+    radial-gradient(ellipse at 90% 5%, #292c56 0, transparent 59%),
+    var(--tree-ground);
+}
+.theme-constellation .person-card {
+  border-radius: 16px;
+  border-color: #526e94;
+  background: linear-gradient(115deg, #263d62, var(--sky-card) 52%, #182945);
+  box-shadow:
+    0 3px 8px #030e2459,
+    inset 0 1px 0 #fff1;
+  padding: 10px 12px 10px 15px;
+  gap: 14px;
+}
+.theme-constellation .person-card .avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--tint);
+  background: color-mix(in srgb, currentColor 14%, var(--tree-ground));
+}
+.theme-constellation .orbit {
+  width: 68px;
+  height: 68px;
+  position: absolute;
+  left: 4px;
+  top: 17px;
+  color: var(--tint);
+  pointer-events: none;
+}
+.theme-constellation .tone-0,
+.theme-constellation .tone-0 + .orbit {
+  --tint: #91eadc;
+}
+.theme-constellation .tone-1,
+.theme-constellation .tone-1 + .orbit {
+  --tint: #ffda9d;
+}
+.theme-constellation .tone-2,
+.theme-constellation .tone-2 + .orbit {
+  --tint: #accfff;
+}
+.theme-constellation .tone-3,
+.theme-constellation .tone-3 + .orbit {
+  --tint: #ffbccc;
+}
+.theme-constellation .tone-4,
+.theme-constellation .tone-4 + .orbit {
+  --tint: #d3baff;
+}
+.theme-constellation .person-card-text strong {
+  color: #fcfcff;
+  letter-spacing: -0.25px;
+}
+.theme-constellation .person-card-text > span {
+  color: #d5e3fc;
+}
+.theme-constellation .person-card-text small {
+  color: #b1c9ec;
+}
+.theme-constellation .family-marker {
+  border-radius: 12px;
+}
+.theme-constellation .react-flow__attribution {
+  color: #adbed4 !important;
+}
+
+/* Shared typography, controls and interaction states for the illustrated styles. */
+.illustrated-tree {
+  --xy-minimap-background-color: var(--panel);
+  --xy-selection-background-color: var(--halo);
+  --xy-selection-border: 1px dashed var(--highlight);
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+}
+.illustrated-tree .person-card-text {
+  gap: 3px;
+  min-width: 0;
+  max-height: 84px;
+  overflow-wrap: anywhere;
+}
+.illustrated-tree .person-card-text strong {
+  font-size: 18px;
+  line-height: 1.1;
+}
+.illustrated-tree .person-card-text > span {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 14px;
+  line-height: 1.12;
+}
+.illustrated-tree .person-card-text small {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  margin-top: 1px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.illustrated-tree .person-card-text.long-name {
+  gap: 2px;
+}
+.illustrated-tree .long-name strong {
+  font-size: 15px;
+}
+.illustrated-tree .long-name > span {
+  font-size: 13px;
+}
+.illustrated-tree.zoomed-out .person-card-text:not(.long-name) strong {
+  font-size: 20px;
+}
+.illustrated-tree.zoomed-out .person-card-text:not(.long-name) > span {
+  font-size: 16px;
+}
+.illustrated-tree.zoomed-out .person-card-text:not(.long-name) small {
+  font-size: 14px;
+}
+.illustrated-tree .person-card:hover {
+  border-color: var(--highlight);
+  box-shadow: 0 0 0 2px var(--halo);
+}
+.illustrated-tree .person-card.selected {
+  border: 1px solid var(--highlight);
+  box-shadow:
+    0 0 0 2px var(--highlight),
+    0 0 0 6px var(--halo);
+}
+.illustrated-tree .person-card.placeholder {
+  border-style: dashed;
+}
+.illustrated-tree .selection-dot {
+  top: -6px;
+  right: -6px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--panel);
+  background: var(--highlight);
+}
+.illustrated-tree .union-marker {
+  background: var(--tree-ground);
+  color: var(--tree-union);
+}
+.illustrated-tree .union-marker svg {
+  stroke-width: 1.8;
+}
+.illustrated-tree .family-marker {
+  background: var(--panel);
+  box-shadow: 0 0 0 2px var(--tree-ground);
+  min-width: 30px;
+  min-height: 24px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.illustrated-tree .family-marker:is(:hover, .active) {
+  background: var(--panel-hover);
+  box-shadow: 0 0 0 2px currentColor;
+}
+.illustrated-tree
+  :is(
+    .family-filter select,
+    .canvas-tag,
+    .canvas-controls,
+    .selection-toolbar,
+    .react-flow__minimap
+  ) {
+  background: var(--panel);
+  border-color: var(--panel-stroke);
+  color: var(--panel-ink);
+}
+.illustrated-tree
+  :is(
+    .canvas-controls button,
+    .canvas-controls span,
+    .selection-toolbar button,
+    .family-filter svg
+  ) {
+  color: var(--panel-ink);
+}
+.illustrated-tree .canvas-controls > i {
+  background: var(--panel-stroke);
+}
+.illustrated-tree :is(.canvas-legend, .canvas-hint) {
+  color: var(--panel-muted);
+  font-size: clamp(9px, 1cqw, 11px);
+}
+.illustrated-tree .legend-line.family-colors {
+  background: var(--family-sample);
+}
+.illustrated-tree .legend-line.partner {
+  background: var(--tree-union);
+  height: 2px;
+}
+.illustrated-tree
+  :is(
+    .canvas-controls button:hover,
+    .canvas-tag:hover,
+    .selection-toolbar .icon-button:hover
+  ) {
+  background: var(--panel-hover);
+}
+.illustrated-tree
+  :is(.canvas-controls button[aria-pressed="true"], .selection-toggle.active) {
+  color: var(--on-highlight);
+  background: var(--highlight);
+  border-color: var(--highlight);
+}
+.illustrated-tree
+  :is(
+    button:focus-visible,
+    .react-flow__node-person:focus-visible,
+    select:focus-visible
+  ) {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+}
+
+/* Each scroll is a shared vector background. The portrait and the text
+   remain live HTML, and the curled tips leave the side ports clear. */
+.theme-parchment {
+  isolation: isolate;
+  --tree-ground: #eee8db;
+  --tree-union: #902c2a;
+  --panel: #fff9eb;
+  --panel-stroke: #c4a774;
+  --panel-ink: #522f19;
+  --panel-muted: #65462a;
+  --panel-hover: #f3e1bc;
+  --highlight: #8c2030;
+  --on-highlight: #fff8df;
+  --halo: #96253321;
+  --map-active: #942637;
+  --map-person: #b6945f;
+  --map-mask: #e2d5b9aa;
+  --family-sample: #744327;
+  --vellum-font:
+    "Palatino Linotype", "Book Antiqua", Georgia, "Noto Serif", serif;
+  background:
+    repeating-linear-gradient(45deg, #82602406 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, #faf7ee, var(--tree-ground) 75%, #e4dac3);
+}
+.theme-parchment::before,
+.theme-parchment::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(27%, 275px);
+  aspect-ratio: 260 / 195;
+  background: url("./art/ink-corner.svg") center/contain no-repeat;
+  opacity: 0.21;
+  pointer-events: none;
+}
+.theme-parchment::before {
+  bottom: 3px;
+  left: 3px;
+  transform: rotate(180deg);
+}
+.theme-parchment::after {
+  right: 3px;
+  top: 3px;
+}
+.theme-parchment .person-card,
+.theme-parchment .person-card:is(:hover, .selected) {
+  isolation: isolate;
+  border: none;
+  padding: 8px 23px 8px 28px;
+  gap: 5px;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--vellum-font);
+}
+.parchment-sheet {
+  position: absolute;
+  inset: -6px 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    url("./art/seal.svg") 19px 27.5px / 54px 74px no-repeat,
+    url("./art/parchment.svg") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 2px #58391a38);
+}
+.theme-parchment .person-card-text:not(.long-name)::before,
+.theme-parchment .person-card-text:not(.long-name)::after {
+  content: "";
+  flex: 0 100 12px;
+  min-height: 0;
+  background: url("./art/penwork.svg") center / contain no-repeat;
+  opacity: 0.84;
+}
+.theme-parchment .person-card-text::after {
+  transform: rotate(180deg);
+}
+.theme-parchment .person-card .avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  transform: translateY(-4px);
+  font-family: var(--vellum-font);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #ffe3a2;
+  background: radial-gradient(ellipse at 42% 70%, #b13329, #72141b);
+  text-shadow: 0 1px 1px #510909;
+  border: 1px solid #e8ad60;
+  box-shadow:
+    0 0 0 1px #6a1917,
+    inset 0 1px 3px #4c0918;
+}
+.theme-parchment .person-card-text {
+  text-align: center;
+  font-family: var(--vellum-font);
+  gap: 2px;
+}
+.theme-parchment .person-card-text strong {
+  color: #41200f;
+  font-weight: 700;
+  letter-spacing: -0.25px;
+}
+.theme-parchment .person-card-text > span {
+  color: #513013;
+}
+.theme-parchment .person-card-text small {
+  font-family: Cambria, "Noto Serif", serif;
+  color: #71221c;
+  font-weight: 700;
+  letter-spacing: 0.15px;
+}
+.theme-parchment .family-marker {
+  font-family: Georgia, "Noto Serif", serif;
+  border-radius: 10px 4px;
+  border-color: #91622c;
+  background: #fae7bc;
+}
+.theme-parchment .person-card:hover .parchment-sheet {
+  filter: drop-shadow(0 4px 3px #64391574) brightness(1.04);
+}
+.theme-parchment .person-card.placeholder .parchment-sheet {
+  opacity: 0.75;
+}
+.theme-parchment .person-card.selected .parchment-sheet {
+  filter: drop-shadow(0 -1.6px 0 var(--highlight))
+    drop-shadow(0 1.6px 0 var(--highlight)) drop-shadow(0 0 4px #92223299);
+}
+.theme-parchment .selection-dot {
+  top: -9px;
+  right: -5px;
+}
+.theme-parchment .react-flow__node-person:focus-visible {
+  outline-offset: 7px;
+}

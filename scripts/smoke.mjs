@@ -1,4 +1,5 @@
 import { chromium, expect } from "@playwright/test";
+import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import assert from "node:assert/strict";
 
@@ -84,27 +85,27 @@ await page
 await page.getByText("Árbol importado.", { exact: true }).waitFor();
 assert.equal(await page.locator(".person-card").count(), 15);
 console.log("ZIP restored through UI.");
-await page
-  .locator("input[type=file]")
+const workbook = ".private/reference.xlsx";
+if (existsSync(workbook)) {
+  await page.locator("input[type=file]").first().setInputFiles(workbook);
+  await page.getByRole("dialog").getByText(/69 personas/).waitFor();
+  await page.getByRole("button", { name: "Importar árbol", exact: true }).click();
+  await expect(page.locator(".person-card")).toHaveCount(77);
+  console.log("Workbook imported: 77 records including 8 placeholders.");
+}
+const searchName = await page
+  .locator(".person-card:not(.placeholder)")
   .first()
-  .setInputFiles(".private/reference.xlsx");
-await page
-  .getByRole("dialog")
-  .getByText(/69 personas/)
-  .waitFor();
-await page.getByRole("button", { name: "Importar árbol", exact: true }).click();
-await page.locator(".person-card").filter({ hasText: "Telmo" }).waitFor();
-assert.equal(await page.locator(".person-card").count(), 77);
+  .getAttribute("aria-label");
+assert.ok(searchName);
 await page
   .getByRole("complementary")
   .first()
   .getByRole("button", { name: "Personas", exact: false })
   .click();
-await page.getByLabel("Buscar en la familia").fill("Telmo");
-assert.equal(await page.locator(".people-item").count(), 1);
-console.log(
-  "User workbook imported and searchable: 77 records including 8 placeholders.",
-);
+await page.getByLabel("Buscar en la familia").fill(searchName);
+await expect(page.locator(".people-item")).toHaveCount(1);
+assert.equal(await page.locator(".people-name strong").innerText(), searchName);
 await page.getByLabel("Buscar en la familia").fill("");
 await page
   .getByRole("button", { name: "Árbol familiar", exact: false })
@@ -122,7 +123,9 @@ const mobilePage = await mobile.newPage();
 mobilePage.on("pageerror", (error) => errors.push(error.message));
 await mobilePage.goto(baseURL);
 await mobilePage.locator(".person-card").first().waitFor();
-await mobilePage.getByText("70%", { exact: true }).waitFor();
+await expect(mobilePage.locator(".canvas-controls span")).toHaveText(
+  /^(4[5-9]|[56]\d|70)%$/,
+);
 await mobilePage.screenshot({ path: "test-results/mobile.png" });
 assert.equal(
   await mobilePage.evaluate(

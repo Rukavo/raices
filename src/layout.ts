@@ -3,9 +3,14 @@ import type { Edge, Node } from "@xyflow/react";
 import { type FamilyTree, type Person, type ViewMode } from "./model";
 import { routeFamilies, type FamilyRoute } from "./routing";
 import { applyPositionPreferences } from "./placement";
+import { layoutPoint, orientationOf, positionField } from "./layoutAxes";
 
 export const CARD_WIDTH = 208;
 export const CARD_HEIGHT = 104;
+export const layoutSize = (orientation: FamilyTree["orientation"]) =>
+  orientation === "horizontal"
+    ? { width: CARD_HEIGHT, height: CARD_WIDTH }
+    : { width: CARD_WIDTH, height: CARD_HEIGHT };
 export type PersonNodeData = {
   person: Person;
   dimmed: boolean;
@@ -21,6 +26,10 @@ export type TreeLayout = {
   basePositions: Map<string, { x: number; y: number }>;
 };
 export function buildLayout(tree: FamilyTree): TreeLayout {
+  const orientation = orientationOf(tree);
+  const point = (p: { x: number; y: number }) => layoutPoint(p, orientation);
+  const { width, height } = layoutSize(orientation);
+  const positionKey = positionField(orientation);
   if (!tree.people.length)
     return {
       nodes: [],
@@ -103,8 +112,8 @@ export function buildLayout(tree: FamilyTree): TreeLayout {
   graph.setDefaultEdgeLabel(() => ({}));
   for (const [key, members] of groups)
     graph.setNode(key, {
-      width: members.length * CARD_WIDTH + (members.length - 1) * 56,
-      height: CARD_HEIGHT,
+      width: members.length * width + (members.length - 1) * 56,
+      height,
     });
   for (const [child, parents] of grouping.parents)
     for (const parent of parents) graph.setEdge(parent, child);
@@ -122,30 +131,26 @@ export function buildLayout(tree: FamilyTree): TreeLayout {
     members.forEach((person, index) => {
       const level = layerYs.indexOf(group.y);
       const position = {
-        x: left + index * (CARD_WIDTH + 56),
-        y: 30 + level * 218,
+        x: left + index * (width + 56),
+        y: 30 + level * (height + 114),
       };
       positions.set(person.id, position);
       levels.set(person.id, level);
     });
   }
   const basePositions = new Map(
-    [...positions].map(([id, position]) => [id, { ...position }]),
+    [...positions].map(([id, position]) => [id, point({ ...position })]),
   );
-  applyPositionPreferences(tree.people, positions, levels, CARD_WIDTH);
-  const routed = routeFamilies(
-    tree,
-    positions,
-    levels,
-    CARD_WIDTH,
-    CARD_HEIGHT,
-  );
+  if (orientation === "vertical")
+    applyPositionPreferences(tree.people, positions, levels, width);
+  const routed = routeFamilies(tree, positions, levels, width, height);
   // Absolute positions preserve an existing arrangement across topology changes.
   // Old backups without them continue to use Dagre and layoutOffset.
-  if (tree.people.some((p) => p.layoutPosition)) {
-    for (const person of tree.people)
-      if (person.layoutPosition)
-        positions.set(person.id, { ...person.layoutPosition });
+  if (tree.people.some((p) => p[positionKey])) {
+    for (const person of tree.people) {
+      const saved = person[positionKey];
+      if (saved) positions.set(person.id, point({ ...saved }));
+    }
     const rows = [...new Set([...positions.values()].map((p) => p.y))].sort(
       (a, b) => a - b,
     );
@@ -155,17 +160,28 @@ export function buildLayout(tree: FamilyTree): TreeLayout {
       tree,
       positions,
       levels,
-      CARD_WIDTH,
-      CARD_HEIGHT,
+      width,
+      height,
       true,
     );
     routed.families = stableRoutes.families;
     routed.marriages = stableRoutes.marriages;
   }
+  if (orientation === "horizontal") {
+    for (const route of routed.families) {
+      route.paths = route.paths.map((path) => path.map(point));
+      route.dots = route.dots.map(point);
+      route.labelPosition = point(route.labelPosition);
+    }
+    for (const route of routed.marriages) {
+      route.points = route.points.map(point);
+      route.labelPosition = point(route.labelPosition);
+    }
+  }
   const nodes: Node[] = tree.people.map((person) => ({
     id: person.id,
     type: "person",
-    position: positions.get(person.id)!,
+    position: point(positions.get(person.id)!),
     data: { person, dimmed: false },
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
@@ -174,8 +190,8 @@ export function buildLayout(tree: FamilyTree): TreeLayout {
     id: `family:${family.id}`,
     source: family.parents[0],
     target: family.children[0],
-    sourceHandle: "bottom",
-    targetHandle: "top",
+    sourceHandle: orientation === "horizontal" ? "right" : "bottom",
+    targetHandle: orientation === "horizontal" ? "left" : "top",
     type: "family",
     data: { route: family },
   }));
@@ -187,8 +203,8 @@ export function buildLayout(tree: FamilyTree): TreeLayout {
       id: `partner:${r.id}`,
       source: left,
       target: right,
-      sourceHandle: "right",
-      targetHandle: "left",
+      sourceHandle: orientation === "horizontal" ? "bottom" : "right",
+      targetHandle: orientation === "horizontal" ? "top" : "left",
       type: "partnership",
       data: {
         status: r.status,

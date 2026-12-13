@@ -60,6 +60,10 @@ try {
   await expect(window.locator(".person-card")).toHaveCount(14);
   await window.waitForTimeout(450); // Let the return-to-tree camera transition finish.
   const mode = window.getByLabel("Modo de visualización");
+  await mode.selectOption("constellation");
+  await expect(window.locator(".orbit")).toHaveCount(14);
+  await mode.selectOption("parchment");
+  await expect(window.locator(".parchment-sheet")).toHaveCount(14);
   await mode.selectOption("classic");
   await expect(window.locator(".scroll-frame")).toHaveCount(14);
   const movedCard = window.locator('.react-flow__node[data-id="mateo"]');

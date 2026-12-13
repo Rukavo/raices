@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 74">
+  <defs>
+    <linearGradient id="silk" x2=".95" y2=".16">
+      <stop stop-color="#66131a"/>
+      <stop offset=".36" stop-color="#b43829"/>
+      <stop offset=".9" stop-color="#84201e"/>
+      <stop offset="1" stop-color="#591118"/>
+    </linearGradient>
+    <linearGradient id="wax" x2=".25" y2="1">
+      <stop stop-color="#e3754e"/>
+      <stop offset=".16" stop-color="#bd412a"/>
+      <stop offset=".62" stop-color="#912521"/>
+      <stop offset="1" stop-color="#651419"/>
+    </linearGradient>
+    <g id="tail">
+      <path d="M17 44 8 70 17 65 21 73 29 46Z" fill="url(#silk)" stroke="#651518" stroke-width=".75"/>
+      <path d="M18 47 11 65M26 48 21 68" fill="none" stroke="#e1a34b" opacity=".83" stroke-width=".9"/>
+    </g>
+  </defs>
+  <use href="#tail" transform="translate(55 -3) scale(-1 1)"/>
+  <use href="#tail"/>
+  <path d="M26 2C31-1 35 4 38 4S46 8 46 12C49 16 53 18 52 24S54 33 49 37Q48 45 41 46C34 48 34 54 26 51C21 53 17 50 14 47Q6 46 5 38C1 34 0 29 3 24Q1 17 7 13C8 8 12 6 17 5Q21 0 26 2Z" fill="url(#wax)" stroke="#74201a" stroke-width=".92"/>
+  <circle cx="27" cy="26.5" r="21.4" stroke="#5d1519" stroke-width="1.35" fill="#a1271c"/>
+  <circle cx="27" cy="27.2" r="21.5" stroke="#ff9963" stroke-width=".7" opacity=".85" fill="none"/>
+  <circle cx="27" cy="26.5" r="19.3" stroke="#edb85c" stroke-width="1" stroke-dasharray=".1 2.2" stroke-linecap="round" fill="none"/>
+  <path d="M6 22Q9 8 22 6M45 42 40 45M7 39 11 43M31 3 36 5" stroke="#ffad76" opacity=".6" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+</svg>

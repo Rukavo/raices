@@ -6,7 +6,7 @@ export type FamilyRoute = {
   label: string;
   parents: string[];
   children: string[];
-  color: string;
+  colorIndex: number;
   paths: Point[][];
   dots: Point[];
   labelPosition: Point;
@@ -24,16 +24,6 @@ type FamilyPlan = {
   sources: (Lane & { people: string[] })[];
   targets: (Lane & { people: string[] })[];
 };
-const palette = [
-  "#387f72",
-  "#5576ab",
-  "#9a6eaa",
-  "#b68146",
-  "#548c58",
-  "#b36f79",
-  "#587c91",
-  "#938844",
-];
 const pt = (x: number, y: number): Point => ({ x, y });
 function groupBy<T, K>(values: T[], key: (value: T) => K): Map<K, T[]> {
   const result = new Map<K, T[]>();
@@ -104,7 +94,7 @@ export function routeFamilies(
       positions.get(id)!.x +
       width / 2 +
       (list.indexOf(key) - (list.length - 1) / 2) *
-        Math.min(18, 120 / Math.max(1, list.length - 1))
+        Math.min(18, Math.min(120, width - 16) / Math.max(1, list.length - 1))
     );
   };
   const centerX = (id: string) => positions.get(id)!.x + width / 2;
@@ -150,7 +140,7 @@ export function routeFamilies(
         label: `F${index + 1}`,
         parents: f.parents,
         children: f.children,
-        color: palette[index % palette.length],
+        colorIndex: index,
         paths: [],
         dots: [],
         labelPosition: pt(0, 0),
@@ -261,10 +251,8 @@ export function routeFamilies(
   }
   // Fit the connection lanes into the existing gaps instead of moving whole rows.
   const fixedSpacing = (level: number) => {
-    const gap =
-      (rowY.get(level + 1) ?? rowY.get(level)! + height + 150) -
-      rowY.get(level)! -
-      height;
+    const row = rowY.get(level) ?? rowY.get(level + 1)! - height - 150;
+    const gap = (rowY.get(level + 1) ?? row + height + 150) - row - height;
     const tracks =
       (sourceCounts.get(level) ?? 0) +
       (targetCounts.get(level) ?? 0) +

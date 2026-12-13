@@ -6,18 +6,21 @@ Aplicación de escritorio para crear y explorar árboles genealógicos. Funciona
 
 ## Descargar y utilizar
 
-Abre [Releases](https://github.com/Rukavo/raices/releases) y descarga `Raices-1.6.0-Windows.exe` de los archivos de la publicación. Para utilizar la aplicación necesitas el ejecutable, no el ZIP de código fuente de GitHub.
+Descarga [Raices-1.9.0-Windows.exe](https://github.com/Rukavo/raices/releases/download/v1.9.0/Raices-1.9.0-Windows.exe). La [página de la versión](https://github.com/Rukavo/raices/releases/tag/v1.9.0) incluye el código fuente, las huellas SHA-256 y los avisos de licencia.
 
 Requiere **Windows 10 u 11 de 64 bits**. Es portable: basta con abrir el ejecutable y no requiere instalación. No tiene firma comercial. La primera apertura muestra una familia ficticia; pulsa **Nuevo árbol** para comenzar el tuyo.
+
+![La familia de ejemplo con el estilo Pergamino](docs/parchment.png)
 
 ## Funcionalidades
 
 - Fichas personales con fechas parciales, lugares, fotografías, formación y recuerdos.
 - Progenitores, hijos, hermanos y varias parejas; matrimonio, pareja o separación con fecha y notas.
 - Exploración de ramas que incluye hermanos y vista por conexión familiar.
-- Estilos moderno, clásico y minimalista, zoom y minimapa.
+- En **Modo de visualización** elige **Moderno**, **Clásico**, **Pergamino**, **Constelación** o **Minimalista**. Pergamino enmarca las iniciales o la fotografía en un sello de lacre. Todos los estilos admiten zoom y minimapa.
+- Las vistas **Vertical** y **Horizontal** guardan sus posiciones por separado. En horizontal las generaciones avanzan de izquierda a derecha y las parejas se unen en vertical.
 - Nuevos familiares cerca de la persona relacionada, conservando las posiciones anteriores.
-- Selección con **Ctrl+clic**, **Mayús+arrastrar** o **Seleccionar**. Los grupos se desplazan horizontalmente manteniendo sus filas generacionales.
+- Selección con **Ctrl+clic**, **Mayús+arrastrar** o **Seleccionar**. Los grupos se desplazan por sus filas o columnas sin cambiar de generación.
 - Guardar una selección como otro árbol, exportarla a ZIP o añadirla a un árbol de la colección.
 - Colección en **Mis árboles**. Para borrar un árbol, pulsa su papelera y confirma; puedes exportarlo antes.
 - Importación Excel/CSV y ZIP, guardado automático local y Deshacer durante la sesión.
@@ -54,13 +57,15 @@ npm run desktop
 npm run package:windows
 ```
 
-Resultado: `release/windows/Raices-1.6.0-Windows.exe`.
+Resultado: `release/windows/Raices-1.9.0-Windows.exe`.
 
 Para las pruebas de interfaz inicia `npm run preview -- --port 4173 --strictPort` en otra terminal. Se necesita Chrome.
 
 ```powershell
 npm run test:i18n
 npm run test:arrangement
+npm run test:orientation
+npm run test:styles
 npm run test:collection
 npm run test:interface
 npm run test:desktop

@@ -1,4 +1,6 @@
 import type { FamilyRoute, Point, MarriageRoute } from "./routing";
+import type { TreeOrientation } from "./model";
+import { layoutPoint } from "./layoutAxes";
 
 /** During the gesture only the affected endpoints move; all automatic routing
  * is recomputed after release. This keeps the pointer responsive on large trees. */
@@ -18,7 +20,19 @@ export function previewFamilyGroup(
   dx: number,
   width: number,
   height: number,
+  orientation: TreeOrientation = "vertical",
 ): FamilyRoute {
+  if (orientation === "horizontal") {
+    const swap = (p: Point) => layoutPoint(p, orientation);
+    const preview = previewFamilyGroup(
+      { ...route, paths: route.paths.map((path) => path.map(swap)) },
+      new Map([...originals].map(([id, p]) => [id, swap(p)])),
+      dx,
+      height,
+      width,
+    );
+    return { ...route, paths: preview.paths.map((path) => path.map(swap)) };
+  }
   if (
     ![...originals.keys()].some(
       (id) => route.parents.includes(id) || route.children.includes(id),
@@ -52,7 +66,25 @@ export function previewMarriage(
   route: MarriageRoute,
   source: boolean,
   dx: number,
+  orientation: TreeOrientation = "vertical",
 ): MarriageRoute {
+  if (orientation === "horizontal") {
+    const swap = (p: Point) => layoutPoint(p, orientation);
+    const preview = previewMarriage(
+      {
+        ...route,
+        points: route.points.map(swap),
+        labelPosition: swap(route.labelPosition),
+      },
+      source,
+      dx,
+    );
+    return {
+      ...route,
+      points: preview.points.map(swap),
+      labelPosition: swap(preview.labelPosition),
+    };
+  }
   const points = route.points.map((p) => ({ ...p }));
   if (points.length === 2) points[source ? 0 : 1].x += dx;
   else if (source) for (let i = 0; i < 3; i++) points[i].x += dx;

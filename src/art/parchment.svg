@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -6 208 116">
+  <defs>
+    <!-- The writing surface bows between the two coiled edges. -->
+    <path id="skin" d="M8 5 Q25 2 38 3 L41 5 41 3 Q52 1 77 2 L79 3 81 2 Q97 0 111 .5 L126 1 132 2 133 1 Q146 .5 165 3 L166 4 169 3 200 5 201 99 Q188 102 172 101 L169 100 168 102 143 101 Q136 103 119 103 L117 102 114 103 Q92 104 73 102 L66 102 65 100 62 102 Q47 101 39 102 L37 101 36 102 11 99Z"/>
+    <linearGradient id="vellum" x2="0.08" y2="1">
+      <stop stop-color="#b07534"/>
+      <stop offset=".025" stop-color="#e2bb79"/>
+      <stop offset=".11" stop-color="#f6da9f"/>
+      <stop offset=".28" stop-color="#fbe8bc"/>
+      <stop offset=".60" stop-color="#fff0ca"/>
+      <stop offset=".85" stop-color="#f6dca5"/>
+      <stop offset=".965" stop-color="#e7bf80"/>
+      <stop offset="1" stop-color="#ba813f"/>
+    </linearGradient>
+    <linearGradient id="edges">
+      <stop stop-color="#5a2712" stop-opacity=".85"/>
+      <stop offset=".055" stop-color="#94501e" stop-opacity=".52"/>
+      <stop offset=".11" stop-color="#bc7c3a" stop-opacity=".14"/>
+      <stop offset=".24" stop-color="#d79841" stop-opacity=".04"/>
+      <stop offset=".75" stop-color="#fff5df" stop-opacity="0"/>
+      <stop offset=".895" stop-color="#c88a38" stop-opacity=".13"/>
+      <stop offset=".958" stop-color="#925624" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#5e3015"/>
+    </linearGradient>
+    <radialGradient id="writing" cx=".62" cy=".5" r=".49">
+      <stop stop-color="#fff1cd" stop-opacity=".85"/>
+      <stop offset=".64" stop-color="#ffebbc" stop-opacity=".56"/>
+      <stop offset="1" stop-color="#ffe4a8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="reel">
+      <stop stop-color="#8f5021"/>
+      <stop offset=".07" stop-color="#cd9047"/>
+      <stop offset=".24" stop-color="#f4cb82"/>
+      <stop offset=".37" stop-color="#ffeabb"/>
+      <stop offset=".49" stop-color="#fce4a7"/>
+      <stop offset=".78" stop-color="#d19b54"/>
+      <stop offset=".92" stop-color="#a66728"/>
+      <stop offset="1" stop-color="#73421c"/>
+    </linearGradient>
+    <linearGradient id="coil" x2="0" y2="1">
+      <stop stop-color="#442411"/>
+      <stop offset=".5" stop-color="#9f632c"/>
+      <stop offset="1" stop-color="#e5aa60"/>
+    </linearGradient>
+    <filter id="fibres" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".39 .64" numOctaves="3" seed="38"/>
+      <feColorMatrix values="0 0 0 0 .30  0 0 0 0 .12  0 0 0 0 .02  0 0 0 1.25 -.48"/>
+    </filter>
+    <filter id="patina" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".052 .082" numOctaves="4" seed="23"/>
+      <feColorMatrix values="0 0 0 0 .51  0 0 0 0 .26  0 0 0 0 .06  0 0 0 2.4 -1.03"/>
+    </filter>
+    <clipPath id="sheet"><use href="#skin"/></clipPath>
+    <path id="tube" d="M.6 -.8Q2.7 29 .9 51 Q-.2 80 1.1 102Q.9 107 9.2 109 Q17.7 109 18 105 Q15.5 77 17.1 51 Q16.4 15 18 .1Z"/>
+    <g id="curl">
+      <use href="#tube" fill="url(#reel)" stroke="#885121" stroke-width=".95"/>
+      <use href="#tube" filter="url(#fibres)" opacity=".42"/>
+      <path d="M3 5Q4.5 22 3.2 45M15.9 43Q14 71 15.9 97M2.9 65 3 94" stroke="#753f1d" stroke-width=".55" opacity=".46" fill="none"/>
+      <path d="M5 6Q6 21 5 32M5.2 47 4.7 57M4.6 81 5 96M14 4 13.5 28" stroke="#fff1ba" opacity=".8" fill="none"/>
+      <path d="M1 100Q3 105 13 105 16 105 18 102" fill="none" stroke="#87511e" stroke-width=".9"/>
+      <path d="M2 102Q7 108 17 104" fill="none" stroke="#ffe0a2" stroke-width="1.2"/>
+      <path d="M1 92Q8 96 17 95M1 94Q8 98 17 97M1 10Q7 15 17 12M1 8Q7 13 17 10" stroke="#874915" stroke-width=".7" fill="none" opacity=".76"/>
+      <path d="M.6 -.5C-.3-7.5 18-6.5 18 .3C18 6 .8 5 .6-.5Z" fill="#ffdd97" stroke="#754419" stroke-width=".9"/>
+      <path d="M2.4-.7C2-5 16-4.8 16.4.1C16.4 3.9 3.1 3.5 2.4-.7Z" fill="url(#coil)"/>
+      <path d="M17.8 2.7C13.3-2 2.9-2.8 4.9-.2Q6.3 1.6 11 .8L9.1-.1" stroke="#ffe1a3" fill="none" stroke-width="1.05" stroke-linecap="round"/>
+    </g>
+    <g id="wear" fill="#945119" opacity=".38">
+      <circle cx="23" cy="12" r="1.6"/><circle cx="26" cy="9" r=".7"/><circle cx="34" cy="10" r=".55"/>
+      <circle cx="29" cy="13" r=".35"/><circle cx="26" cy="17" r=".46"/>
+      <path d="M18 5 41 3 37 6 29 5 26 7 22 6 19 10 18 22Z M42 3 45 4 37 14Z M67 3 67.5 6 63 4Z"/>
+    </g>
+  </defs>
+  <use href="#skin" fill="url(#vellum)" stroke="#9c652c" stroke-width="1"/>
+  <use href="#skin" fill="url(#edges)"/>
+  <g clip-path="url(#sheet)">
+    <use href="#skin" filter="url(#patina)" opacity=".26"/>
+    <use href="#skin" filter="url(#fibres)" opacity=".27"/>
+    <use href="#skin" fill="url(#writing)"/>
+    <use href="#wear"/>
+    <use href="#wear" transform="translate(208 104) rotate(180)"/>
+    <path d="M19 97 25 99 32 97 42 100 63 99 64 102H17ZM191 4 181 7 174 5 166 4 164 5 141 1H192Z" fill="#a26926" opacity=".28"/>
+    <path d="M27 86 31 88M54 10 69 9M78 4 103 3M131 8 139 8M183 78 185 72M62 91 69 92M36 17 44 14M173 21 180 19M89 96 105 97" fill="none" stroke="#935824" opacity=".32" stroke-width=".54"/>
+  </g>
+  <use href="#curl"/>
+  <use href="#curl" transform="translate(208 0) scale(-1 1)"/>
+</svg>

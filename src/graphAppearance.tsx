@@ -1,82 +1,60 @@
-import { useId } from "react";
+import type { ViewMode } from "./model";
 import type { FamilyRoute, Point } from "./routing";
 
-export function ScrollFrame() {
-  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+const palettes = {
+  modern: [
+    "#387f72",
+    "#5576ab",
+    "#9a6eaa",
+    "#b68146",
+    "#548c58",
+    "#b36f79",
+    "#587c91",
+    "#938844",
+  ],
+  constellation: [
+    "#76e3d4",
+    "#91bdff",
+    "#c5a6ff",
+    "#ffab91",
+    "#a4db9e",
+    "#ffa6ce",
+    "#8bddff",
+    "#ffd884",
+  ],
+  classic: ["#476549"],
+  parchment: ["#744327"],
+  minimal: ["#667085"],
+};
+
+export function familyColor(mode: ViewMode, index: number) {
+  const palette = palettes[mode];
+  return palette[index % palette.length];
+}
+
+export function CardOrnament({ mode }: { mode?: ViewMode }) {
+  if (mode === "parchment")
+    return <span aria-hidden="true" className="parchment-sheet" />;
+  if (mode === "classic")
+    return <span aria-hidden="true" className="scroll-frame" />;
+  if (mode !== "constellation") return null;
   return (
-    <svg className="scroll-frame" viewBox="0 0 208 104" aria-hidden="true">
-      <defs>
-        <linearGradient id={`${id}-paper`} x2="0" y2="1">
-          <stop stopColor="#f8eccc" />
-          <stop offset=".45" stopColor="#f4e3b6" />
-          <stop offset="1" stopColor="#e6cd94" />
-        </linearGradient>
-        <linearGradient id={`${id}-roll`}>
-          <stop stopColor="#a77a3f" />
-          <stop offset=".32" stopColor="#ead29a" />
-          <stop offset=".64" stopColor="#fff0c8" />
-          <stop offset="1" stopColor="#b78d4d" />
-        </linearGradient>
-        <pattern
-          id={`${id}-fiber`}
-          width="31"
-          height="17"
-          patternUnits="userSpaceOnUse"
-        >
-          <path
-            d="M3 4h8m8 6h7M1 15h5"
-            stroke="#99713c"
-            strokeWidth=".4"
-            opacity=".15"
-          />
-        </pattern>
-      </defs>
+    <svg className="orbit" aria-hidden="true" viewBox="0 0 68 68" fill="none">
+      <circle cx="34" cy="34" r="27" stroke="currentColor" opacity=".6" />
       <path
-        d="M14 13Q104 7 194 13L194 92Q104 98 14 92Z"
-        fill={`url(#${id}-paper)`}
-        stroke="#b78e51"
-        strokeWidth=".8"
+        d="M5 41A30 30 0 0 1 43 5M64 31A30 30 0 0 1 36 64"
+        stroke="currentColor"
+        strokeDasharray="1 3.2"
+        strokeLinecap="round"
       />
+      <circle cx="12" cy="49.65" r="2.65" fill="currentColor" />
       <path
-        d="M14 13Q104 7 194 13L194 92Q104 98 14 92Z"
-        fill={`url(#${id}-fiber)`}
+        d="M52 5Q53 13 61 14Q53 15 52 23Q51 15 43 14Q51 13 52 5Z"
+        fill="currentColor"
+        stroke="var(--sky-card)"
+        strokeWidth="1.5"
       />
-      <path
-        d="M7 9Q14 3 22 9V96Q14 101 7 95Z"
-        fill={`url(#${id}-roll)`}
-        stroke="#a77e43"
-        strokeWidth=".7"
-      />
-      <path
-        d="M186 9Q194 3 201 9V95Q194 101 186 96Z"
-        fill={`url(#${id}-roll)`}
-        stroke="#a77e43"
-        strokeWidth=".7"
-      />
-      <ellipse
-        cx="14.5"
-        cy="9"
-        rx="7.4"
-        ry="3.4"
-        fill="#d9bc7c"
-        stroke="#a77e43"
-        strokeWidth=".7"
-      />
-      <ellipse
-        cx="193.5"
-        cy="9"
-        rx="7.4"
-        ry="3.4"
-        fill="#d9bc7c"
-        stroke="#a77e43"
-        strokeWidth=".7"
-      />
-      <path
-        d="M11 9q5-3 7 0m172 0q5-3 7 0M22 96q-8 4-15-1m179 1q8 4 15-1"
-        fill="none"
-        stroke="#9c7137"
-        strokeWidth=".7"
-      />
+      <path d="M59 5v6m-3-3h6" stroke="currentColor" />
     </svg>
   );
 }
@@ -91,11 +69,11 @@ function splitAtJunctions(paths: Point[][]): Point[][] {
     ys.get(p.y)!.add(p.x);
   }
   return paths.flatMap((points) => {
-    if (points.length !== 2) return [points];
+    if (points.length !== 2) return [];
     const [a, b] = points,
       vertical = a.x === b.x,
       horizontal = a.y === b.y;
-    if (!vertical && !horizontal) return [points];
+    if (!vertical && !horizontal) return [points.slice()];
     const start = vertical ? a.y : a.x,
       end = vertical ? b.y : b.x;
     const values = [...(vertical ? xs.get(a.x)! : ys.get(a.y)!)]
@@ -131,7 +109,7 @@ function bow(a: Point, b: Point) {
   };
 }
 export function organicPath(paths: Point[][]): string {
-  return splitAtJunctions(paths)
+  return paths
     .filter((p) => p.length > 1)
     .map((points) => {
       let path = `M ${points[0].x} ${points[0].y}`;
@@ -156,56 +134,73 @@ export function organicPath(paths: Point[][]): string {
     .join(" ");
 }
 
-export function BranchLeaves({ route }: { route: FamilyRoute }) {
-  const leaves: { x: number; y: number; angle: number }[] = [];
-  for (const points of splitAtJunctions(route.paths))
-    for (let i = 1; i < points.length; i++) {
-      const a = points[i - 1],
-        b = points[i];
-      const length = Math.hypot(b.x - a.x, b.y - a.y);
-      if (length < 68) continue;
-      const count = Math.min(3, Math.floor(length / 100) + 1);
-      for (let n = 0; n < count; n++) {
-        const t = (n + 1) / (count + 1);
-        const curve = bow(a, b);
-        const x =
-            a.x + (b.x - a.x) * t + 2 * (1 - t) * t * curve.nx * curve.amount,
-          y = a.y + (b.y - a.y) * t + 2 * (1 - t) * t * curve.ny * curve.amount;
-        if (
-          Math.hypot(x - route.labelPosition.x, y - route.labelPosition.y) <
-            32 ||
-          leaves.length >= 10
-        )
-          continue;
-        leaves.push({
-          x,
-          y,
-          angle:
-            (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI +
-            (n % 2 ? 32 : -32),
-        });
-      }
+// Round only the elbows. At an actual fork all segments must still reach
+// the same point, including while a parent or child is being dragged.
+export function classicBranch(route: FamilyRoute) {
+  const segments = splitAtJunctions(route.paths);
+  const at = (p: Point) => `${p.x},${p.y}`;
+  const fixed = new Set(route.dots.map(at));
+  const ends = new Map<string, { segment: Point[]; end: number }[]>();
+  for (const segment of segments) {
+    for (const end of [0, 1]) {
+      const key = at(segment[end]);
+      if (fixed.has(key)) continue;
+      if (!ends.has(key)) ends.set(key, []);
+      ends.get(key)!.push({ segment, end });
     }
+  }
+  const arcs: string[] = [];
+  for (const pair of ends.values()) {
+    if (pair.length !== 2) continue;
+    const corner = pair[0].segment[pair[0].end];
+    const [a, b] = pair.map(({ segment, end }) => segment[1 - end]);
+    if (a.x === b.x || a.y === b.y) continue;
+    const [start, finish] = pair.map(({ segment, end }) => {
+      const other = segment[1 - end];
+      const dx = other.x - corner.x,
+        dy = other.y - corner.y;
+      const t = Math.min(0.5, 12 / Math.hypot(dx, dy));
+      segment[end] = { x: corner.x + dx * t, y: corner.y + dy * t };
+      return segment[end];
+    });
+    arcs.push(`M${at(start)} Q${at(corner)} ${at(finish)}`);
+  }
+  const sprigs: { x: number; y: number; angle: number }[] = [];
+  for (const [a, b] of segments) {
+    if (Math.hypot(b.x - a.x, b.y - a.y) < 78) continue;
+    const curve = bow(a, b);
+    const x = (a.x + b.x + curve.nx * curve.amount) / 2;
+    const y = (a.y + b.y + curve.ny * curve.amount) / 2;
+    if (Math.hypot(x - route.labelPosition.x, y - route.labelPosition.y) < 28)
+      continue;
+    sprigs.push({
+      x,
+      y,
+      angle: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI,
+    });
+    if (sprigs.length >= 6) break;
+  }
+  return { path: [organicPath(segments), ...arcs].join(" "), sprigs };
+}
+
+export function BranchLeaves({
+  sprigs,
+}: Pick<ReturnType<typeof classicBranch>, "sprigs">) {
   return (
     <g className="branch-leaves" aria-hidden="true">
-      {leaves.map((leaf, index) => (
+      {sprigs.map(({ x, y, angle }, index) => (
         <g
           key={index}
-          transform={`translate(${leaf.x},${leaf.y}) rotate(${leaf.angle})`}
+          transform={`translate(${x},${y}) rotate(${angle}) scale(${index % 2 ? -1 : 1},1)`}
         >
+          <path d="M-5 0Q-1-12 13-12Q10-2-5 0" fill="#578063" />
+          <path d="M-1 0Q6 10 16 6Q10-2-1 0" fill="#879355" />
           <path
-            d="M0 0Q5-13 17-10Q17 1 0 0Z"
-            fill={
-              index % 3 === 0
-                ? "#839454"
-                : index % 3 === 1
-                  ? "#617d47"
-                  : "#52765b"
-            }
-            stroke="#52623a"
-            strokeWidth=".6"
+            d="M-4 0Q3-6 10-10M0 0L13 5"
+            stroke="#e1dfac"
+            strokeWidth=".8"
+            fill="none"
           />
-          <path d="M0 0 14-9" stroke="#d4dca8" strokeWidth=".6" fill="none" />
         </g>
       ))}
     </g>

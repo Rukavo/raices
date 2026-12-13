@@ -1,3 +1,34 @@
+# Versión 1.9.0 — Pergamino
+
+13 de diciembre de 2026. El selector incorpora Pergamino en español y Parchment en inglés. Las fichas mantienen sus dimensiones y sus puntos de conexión.
+
+- Las 60 pruebas unitarias han pasado en el proyecto completo. Las pruebas de ZIP incluyen el nuevo estilo y las dos distribuciones.
+- `npm run test:styles` comprueba los cinco estilos, las coordenadas de las dos orientaciones, la selección en grupo, el filtro familiar, la persistencia tras recargar y la restauración de un ZIP de Pergamino en una vista móvil en inglés con una imagen de prueba y apellidos largos.
+- Las pruebas de orientación, colocación en grupo y traducción han pasado. Se han revisado capturas de la familia ficticia en ambas orientaciones y con una familia ampliada.
+- La interfaz Android se ha comprobado en simulación. El APK tiene código de versión 11, firma v2 válida y el mismo certificado que la versión 1.8.0.
+- En el código de Windows para GitHub han pasado 58 pruebas. Las dos que requieren el libro privado de referencia se omiten en esta copia. Los 12 archivos de la interfaz compilada coinciden byte a byte con los del paquete de Electron y el APK.
+- Se ha probado la aplicación de Windows empaquetada con un perfil temporal. Se han verificado Pergamino, el cambio de idioma, los hermanos en la rama, la selección y el desplazamiento en grupo, la colección, el guardado local, la exportación ZIP y el aislamiento de Electron.
+- La prueba de interfaz ha pasado con y sin el libro de referencia. Se ha comprobado la recuperación de una fotografía y sus notas al importar una copia ZIP en una vista móvil independiente.
+
+# Versión 1.8.0 — estilos del árbol
+
+13 de diciembre de 2026. Se renueva Clásico y se incorpora Constelación. El selector mantiene Moderno como opción inicial y permite volver a Minimalista.
+
+- Las 59 pruebas unitarias han pasado. Incluyen los cuatro estilos en ZIP, las dos distribuciones y la continuidad de las ramas en las bifurcaciones. La prueba de inserciones repetidas calcula las posiciones una vez tras cada alta y mantiene la comparación de todas las personas.
+- `npm run test:styles` comprueba ambas orientaciones, la conservación de coordenadas y selección al cambiar de estilo, el encuadre tras recargar, el filtro familiar y la restauración de una copia de escritorio en una interfaz móvil en inglés con una imagen de prueba y apellidos largos.
+- Han pasado las pruebas de orientación, altas, arrastre individual y en grupo, exploración de ramas, traducción e interfaz Android en vertical. Las pruebas móviles utilizan un navegador con el entorno Android simulado.
+- La firma APK v2 es válida. El paquete `app.raices.family` tiene código de versión 10 y conserva el certificado de 1.7.0. Los 11 archivos de la interfaz compilada coinciden byte a byte con los del APK y el paquete de Electron.
+- El ejecutable de Windows en `win-unpacked` se ha probado con un perfil independiente. Se han verificado el cambio de estilos e idiomas, la selección en grupo, la colección, el guardado local, la exportación ZIP y el aislamiento de Electron. La prueba web ha comprobado además la recuperación de una fotografía y sus notas en la vista móvil.
+
+# Versión 1.7.0 — orientación del árbol
+
+30 de noviembre de 2026. La vista horizontal coloca las generaciones de izquierda a derecha y enlaza verticalmente a las parejas de una misma generación. Cada árbol conserva las posiciones de ambas vistas y la orientación activa.
+
+- 53 pruebas unitarias correctas. Comprueban las conexiones, el movimiento dentro de la generación, la colocación de nuevos familiares, la copia de selecciones y la restauración de ambas distribuciones desde ZIP.
+- `npm run test:orientation` verifica el selector y el arrastre con ratón, la restauración de posiciones al alternar y recargar, el restablecimiento por separado y la interfaz vertical de Android simulada en inglés.
+- Las pruebas de colocación estable, selección múltiple, colección, eliminación y diseño vertical de Android se ejecutan con datos de prueba aislados.
+- Binarios 1.7.0 generados. El contenido de la interfaz empaquetada coincide con la compilación probada. La prueba de escritorio empaquetado confirma el guardado local, la colección y la exportación ZIP. El APK tiene código de versión 9 y conserva el certificado de la versión 1.6.0. Las pruebas de la interfaz móvil se realizaron en simulación.
+
 # Versión 1.6.0 — español e inglés
 
 4 de noviembre de 2026. Interfaz compartida de Windows y Android con selección persistente de español e inglés. No se cambia el esquema de árboles ni el formato de copias ZIP. El entregable de Windows se prepara para el repositorio Rukavo/raices con documentación en ambos idiomas y el ejecutable separado del código fuente.

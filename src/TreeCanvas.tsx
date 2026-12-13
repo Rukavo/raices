@@ -28,21 +28,36 @@ import {
   RotateCcw,
   Palette,
   MousePointer2,
+  LayoutGrid,
 } from "lucide-react";
 import "@xyflow/react/dist/style.css";
-import { buildLayout, type PersonNodeData } from "./layout";
+import {
+  buildLayout,
+  CARD_WIDTH,
+  CARD_HEIGHT,
+  type PersonNodeData,
+} from "./layout";
+import { automaticPosition, orientationOf, positionField } from "./layoutAxes";
 import { routePath, type FamilyRoute, type MarriageRoute } from "./routing";
 import {
   fullName,
   initials,
   lifeYears,
   relationLabel,
+  viewModes,
   type FamilyTree,
   type Partnership,
   type Person,
   type ViewMode,
+  type TreeOrientation,
 } from "./model";
-import { ScrollFrame, BranchLeaves, organicPath } from "./graphAppearance";
+import {
+  CardOrnament,
+  BranchLeaves,
+  classicBranch,
+  familyColor,
+  organicPath,
+} from "./graphAppearance";
 import { previewFamilyGroup, previewMarriage } from "./dragPreview";
 import { tapFeedback } from "./haptics";
 
@@ -68,24 +83,27 @@ export function Avatar({
 function PersonNode({ data, selected }: NodeProps) {
   useLanguage();
   const { person, dimmed, viewMode } = data as PersonNodeData;
+  const name = person.name || t("Por completar");
+  const surnames =
+    [person.lastName1, person.lastName2].filter(Boolean).join(" ") ||
+    (person.placeholder ? person.id : " ");
   return (
     <div
       className={`person-card ${selected ? "selected" : ""} ${dimmed ? "dimmed" : ""} ${person.placeholder ? "placeholder" : ""}`}
       aria-label={fullName(person)}
       title={fullName(person)}
     >
-      {viewMode === "classic" && <ScrollFrame />}
       <Handle type="target" position={Position.Top} id="top" />
       <Handle type="source" position={Position.Bottom} id="bottom" />
       <Handle type="source" position={Position.Right} id="right" />
       <Handle type="target" position={Position.Left} id="left" />
       <Avatar person={person} />
-      <div className="person-card-text">
-        <strong>{person.name || t("Por completar")}</strong>
-        <span>
-          {[person.lastName1, person.lastName2].filter(Boolean).join(" ") ||
-            (person.placeholder ? person.id : " ")}
-        </span>
+      <CardOrnament mode={viewMode} />
+      <div
+        className={`person-card-text ${name.length > 10 || surnames.length > 15 ? "long-name" : ""}`}
+      >
+        <strong>{name}</strong>
+        <span>{surnames}</span>
         <small>{lifeYears(person) || t("Fechas por añadir")}</small>
       </div>
       {selected && <span className="selection-dot" />}
@@ -95,19 +113,23 @@ function PersonNode({ data, selected }: NodeProps) {
 function FamilyEdge({ id, data }: EdgeProps) {
   useLanguage();
   const route = data?.route as FamilyRoute;
-  const classic = data?.viewMode === "classic";
-  const path = classic ? organicPath(route.paths) : routePath(route.paths);
-  const color = classic
-    ? "#795732"
-    : data?.viewMode === "minimal"
-      ? "#667085"
-      : route.color;
+  const mode = data?.viewMode as ViewMode;
+  const classic = mode === "classic";
+  const parchment = mode === "parchment";
+  const night = mode === "constellation";
+  const branch = classic || parchment ? classicBranch(route) : null;
+  const path = branch?.path ?? routePath(route.paths);
+  const color = familyColor(mode, route.colorIndex);
+  const marker =
+    (branch || night) && route.dots.length
+      ? route.dots[0]
+      : route.labelPosition;
   return (
     <>
       <path
         d={path}
         fill="none"
-        stroke={classic ? "#f5efdf" : "#f8f9f6"}
+        stroke="var(--tree-ground, #f8f9f6)"
         strokeWidth={7}
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -117,32 +139,50 @@ function FamilyEdge({ id, data }: EdgeProps) {
         path={path}
         style={{
           stroke: color,
-          strokeWidth: classic ? 4 : 1.9,
+          strokeWidth: classic ? 2.7 : parchment ? 2.2 : 1.9,
           strokeLinejoin: "round",
           strokeLinecap: "round",
         }}
       />
-      {classic && (
-        <>
+      {classic && branch && <BranchLeaves sprigs={branch.sprigs} />}
+      {route.dots.map((p, index) =>
+        night ? (
           <path
-            d={path}
-            fill="none"
-            stroke="#c7a370"
-            strokeWidth={1.2}
-            strokeLinecap="round"
+            key={index}
+            transform={`translate(${p.x},${p.y})`}
+            d="M0-7Q.9-.9 7 0Q.9.9 0 7Q-.9.9-7 0Q-.9-.9 0-7Z"
+            fill="#fff"
+            stroke={color}
+            strokeWidth={1.4}
           />
-          <BranchLeaves route={route} />
-        </>
+        ) : parchment ? (
+          <path
+            key={index}
+            d="M0 -4.5 4.5 0 0 4.5 -4.5 0Z"
+            transform={`translate(${p.x},${p.y})`}
+            stroke={color}
+            strokeWidth={1.6}
+            fill="#f3d9a1"
+          />
+        ) : (
+          <circle
+            key={index}
+            cx={p.x}
+            cy={p.y}
+            r={classic ? 3.4 : 2.5}
+            fill={color}
+          />
+        ),
       )}
-      {route.dots.map((p, index) => (
-        <circle key={index} cx={p.x} cy={p.y} r={2.5} fill={color} />
-      ))}
       <EdgeLabelRenderer>
         <button
           className={`family-marker nodrag nopan ${data?.active ? "active" : ""}`}
           style={{
-            transform: `translate(-50%, -50%) translate(${route.labelPosition.x}px,${route.labelPosition.y}px)`,
-            color: route.color,
+            transform: `translate(-50%, -50%) translate(${marker.x}px,${marker.y}px)`,
+            color:
+              mode === "minimal"
+                ? familyColor("modern", route.colorIndex)
+                : color,
           }}
           onClick={data?.onFocus as () => void}
           title={data?.title as string}
@@ -160,16 +200,14 @@ function PartnershipEdge({ data, id }: EdgeProps) {
   const status = (data?.status ?? "partner") as Partnership["status"];
   const route = data?.route as MarriageRoute;
   const { x, y } = route.labelPosition;
-  const classic = data?.viewMode === "classic";
-  const path = classic
-    ? organicPath([route.points])
-    : routePath([route.points]);
+  const curved = data?.viewMode === "classic" || data?.viewMode === "parchment";
+  const path = curved ? organicPath([route.points]) : routePath([route.points]);
   return (
     <>
       <path
         d={path}
         fill="none"
-        stroke={classic ? "#f5efdf" : "#f8f9f6"}
+        stroke="var(--tree-ground, #f8f9f6)"
         strokeWidth={7}
         strokeLinejoin="round"
       />
@@ -177,8 +215,8 @@ function PartnershipEdge({ data, id }: EdgeProps) {
         id={id}
         path={path}
         style={{
-          stroke: classic ? "#a4824c" : "#b39a72",
-          strokeWidth: classic ? 2.8 : 1.8,
+          stroke: "var(--tree-union, #b39a72)",
+          strokeWidth: curved ? 2.2 : 1.8,
           strokeDasharray: status === "divorced" ? "5 4" : undefined,
         }}
       />
@@ -208,6 +246,35 @@ function PartnershipEdge({ data, id }: EdgeProps) {
 }
 const nodeTypes = { person: PersonNode };
 const edgeTypes = { partnership: PartnershipEdge, family: FamilyEdge };
+
+// The toolbar wraps on phones and in a narrow editor. Fit only the camera,
+// leaving both sets of saved person coordinates untouched.
+function canvasFit(
+  toolbar: HTMLDivElement | null,
+  nodes: Node[],
+  orientation: TreeOrientation,
+) {
+  const canvas = toolbar?.parentElement;
+  const controls = canvas?.querySelector<HTMLElement>(".canvas-controls");
+  if (!toolbar || !canvas || !controls) return { padding: 0.15, minZoom: 0.08 };
+  const height = canvas.clientHeight;
+  const top = Math.min(
+    toolbar.offsetTop + toolbar.offsetHeight + 13,
+    height * 0.3,
+  );
+  const bottom = Math.min(height - controls.offsetTop + 12, height * 0.25);
+  let minZoom = 0.08;
+  if (orientation === "vertical" && window.innerWidth < 700 && nodes.length) {
+    const ys = nodes.map((node) => node.position.y);
+    const span = Math.max(...ys) - Math.min(...ys) + CARD_HEIGHT;
+    minZoom = Math.min(0.7, Math.max(0.45, (height - top - bottom) / span));
+  }
+  return {
+    padding: { x: 0.12, top: `${top}px`, bottom: `${bottom}px` } as const,
+    minZoom,
+  };
+}
+
 type CanvasProps = {
   tree: FamilyTree;
   selected: string | null;
@@ -219,12 +286,17 @@ type CanvasProps = {
   onAdd: () => void;
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
+  onOrientationChange: (orientation: TreeOrientation) => void;
   onMove: (ids: Set<string>, delta: number) => void;
   onDeselect: () => void;
   onSaveSelection: (ids: Set<string>) => void;
   onResetLayout: () => void;
 };
 function Canvas(props: CanvasProps) {
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const orientation = orientationOf(props.tree);
+  const positionKey = positionField(orientation);
+  const movementAxis = orientation === "horizontal" ? "y" : "x";
   const [activeFamily, setActiveFamily] = useState<string | null>(null);
   const activeFamilyRef = useRef(activeFamily);
   activeFamilyRef.current = activeFamily;
@@ -259,11 +331,12 @@ function Canvas(props: CanvasProps) {
       props.tree.people
         .map(
           (p) =>
-            `${p.id}:${p.parents.join(",")}:${p.layoutOffset ?? ""}:${p.layoutPosition?.x ?? ""}:${p.layoutPosition?.y ?? ""}`,
+            `${p.id}:${p.parents.join(",")}:${orientation === "vertical" ? (p.layoutOffset ?? "") : ""}:${p[positionKey]?.x ?? ""}:${p[positionKey]?.y ?? ""}`,
         )
         .join("|"),
       JSON.stringify(props.tree.partnerships),
       props.branch,
+      orientation,
     ],
   );
   const byId = new Map(props.tree.people.map((p) => [p.id, p]));
@@ -276,6 +349,7 @@ function Canvas(props: CanvasProps) {
   const familyProjection = useRef<{
     familyId: string;
     treeId: string;
+    orientation: TreeOrientation;
     full: Map<string, { x: number; y: number }>;
     compact: Map<string, { x: number; y: number }>;
   } | null>(null);
@@ -307,6 +381,7 @@ function Canvas(props: CanvasProps) {
       !familyProjection.current ||
       familyProjection.current.familyId !== activeFamily ||
       familyProjection.current.treeId !== props.tree.id ||
+      familyProjection.current.orientation !== orientation ||
       familyProjection.current.compact.size !== focusedPeople.size ||
       [...focusedPeople].some(
         (id) => !familyProjection.current!.compact.has(id),
@@ -315,15 +390,16 @@ function Canvas(props: CanvasProps) {
       const compact = buildLayout({
         ...familyTree,
         people: [...familyTree.people]
-          .sort((a, b) => full.get(a.id)!.x - full.get(b.id)!.x)
-          .map((person) => {
-            const { layoutPosition, layoutOffset, ...rest } = person;
-            return rest;
-          }),
+          .sort(
+            (a, b) =>
+              full.get(a.id)![movementAxis] - full.get(b.id)![movementAxis],
+          )
+          .map((person) => automaticPosition(person, orientation)),
       });
       familyProjection.current = {
         familyId: activeFamily!,
         treeId: props.tree.id,
+        orientation,
         full,
         compact: new Map(compact.nodes.map((node) => [node.id, node.position])),
       };
@@ -331,23 +407,25 @@ function Canvas(props: CanvasProps) {
     const projection = familyProjection.current;
     const result = buildLayout({
       ...familyTree,
-      people: familyTree.people.map((person) => ({
-        ...person,
-        layoutOffset: undefined,
-        layoutPosition: {
-          x:
-            projection.compact.get(person.id)!.x +
-            full.get(person.id)!.x -
-            projection.full.get(person.id)!.x,
-          y: projection.compact.get(person.id)!.y,
-        },
-      })),
+      people: familyTree.people.map((person) => {
+        const compact = projection.compact.get(person.id)!;
+        const delta =
+          full.get(person.id)![movementAxis] -
+          projection.full.get(person.id)![movementAxis];
+        return {
+          ...automaticPosition(person, orientation),
+          [positionKey]: {
+            ...compact,
+            [movementAxis]: compact[movementAxis] + delta,
+          },
+        };
+      }),
     });
     for (const family of result.families) {
       const original = completeLayout.families.find((f) => f.id === family.id);
       if (original) {
         family.label = original.label;
-        family.color = original.color;
+        family.colorIndex = original.colorIndex;
       }
     }
     return result;
@@ -361,8 +439,9 @@ function Canvas(props: CanvasProps) {
             (!selection.size && node.id === props.selected),
           position: drag?.originals.has(node.id)
             ? {
-                x: drag.originals.get(node.id)!.x + drag.dx,
-                y: drag.originals.get(node.id)!.y,
+                ...drag.originals.get(node.id)!,
+                [movementAxis]:
+                  drag.originals.get(node.id)![movementAxis] + drag.dx,
               }
             : node.position,
           hidden: props.branch ? !props.branch.has(node.id) : false,
@@ -381,7 +460,14 @@ function Canvas(props: CanvasProps) {
     if (edge.type === "family") {
       const original = edge.data!.route as FamilyRoute;
       const family = drag
-        ? previewFamilyGroup(original, drag.originals, drag.dx, 208, 104)
+        ? previewFamilyGroup(
+            original,
+            drag.originals,
+            drag.dx,
+            CARD_WIDTH,
+            CARD_HEIGHT,
+            orientation,
+          )
         : original;
       return {
         ...edge,
@@ -402,9 +488,9 @@ function Canvas(props: CanvasProps) {
     let marriage = edge.data!.route as MarriageRoute;
     if (drag) {
       if (drag.originals.has(edge.source))
-        marriage = previewMarriage(marriage, true, drag.dx);
+        marriage = previewMarriage(marriage, true, drag.dx, orientation);
       if (drag.originals.has(edge.target))
-        marriage = previewMarriage(marriage, false, drag.dx);
+        marriage = previewMarriage(marriage, false, drag.dx, orientation);
     }
     return {
       ...edge,
@@ -421,8 +507,16 @@ function Canvas(props: CanvasProps) {
       ),
     };
   });
-  const { fitView, setCenter, zoomIn, zoomOut, getViewport, setViewport } =
-    useReactFlow();
+  const {
+    fitView,
+    setCenter,
+    zoomIn,
+    zoomOut,
+    getViewport,
+    setViewport,
+    viewportInitialized,
+  } = useReactFlow();
+  const fittedOnce = useRef(false);
   const previousViewport = useRef<ReturnType<typeof getViewport> | null>(null);
   const { zoom } = useViewport();
   const [showMap, setShowMap] = useState(false);
@@ -432,7 +526,7 @@ function Canvas(props: CanvasProps) {
   useEffect(() => {
     setSelection(new Set());
     setDrag(null);
-  }, [structureKey, activeFamily, props.branch, props.tree.id]);
+  }, [structureKey, activeFamily, props.branch, props.tree.id, orientation]);
   const togglePerson = (id: string) => {
     setSelection((current) => {
       const next = new Set(current);
@@ -460,7 +554,10 @@ function Canvas(props: CanvasProps) {
     setDrag((current) => {
       const original = current?.originals.get(node.id);
       return current && original
-        ? { ...current, dx: node.position.x - original.x }
+        ? {
+            ...current,
+            dx: node.position[movementAxis] - original[movementAxis],
+          }
         : current;
     });
   const stopDrag = (node: Node) => {
@@ -468,14 +565,14 @@ function Canvas(props: CanvasProps) {
     if (original)
       props.onMove(
         new Set(drag!.originals.keys()),
-        node.position.x - original.x,
+        node.position[movementAxis] - original[movementAxis],
       );
     setDrag(null);
     suppressClickUntil.current = Date.now() + 250;
   };
   useEffect(
     () => setActiveFamily(null),
-    [structureKey, props.branch, props.tree.id],
+    [structureKey, props.branch, props.tree.id, orientation],
   );
   useEffect(() => {
     if (props.selected && focusedPeople && !focusedPeople.has(props.selected))
@@ -495,7 +592,8 @@ function Canvas(props: CanvasProps) {
         nodes: [...focusedFamily.parents, ...focusedFamily.children].map(
           (id) => ({ id }),
         ),
-        padding: 0.25,
+        padding: canvasFit(toolbarRef.current, layout.nodes, orientation)
+          .padding,
         maxZoom: 1.1,
         minZoom: window.innerWidth < 700 ? 0.7 : 0.35,
         duration: 400,
@@ -504,29 +602,42 @@ function Canvas(props: CanvasProps) {
     return () => clearTimeout(timer);
   }, [activeFamily, fitView, getViewport, setViewport]);
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (activeFamilyRef.current) return;
-      if (props.tree.people.length > 30 && !props.branch) {
-        const first = layout.nodes.find(
-          (node) => node.id === props.tree.people[0]?.id,
-        );
-        if (first) {
-          void setCenter(first.position.x + 104, first.position.y + 52, {
-            zoom: 0.85,
-            duration: 400,
-          });
-          return;
+    if (!viewportInitialized || !layout.nodes.length) return;
+    const firstFit = !fittedOnce.current;
+    const timer = setTimeout(
+      () => {
+        if (activeFamilyRef.current) return;
+        fittedOnce.current = true;
+        if (props.tree.people.length > 30 && !props.branch) {
+          const first = layout.nodes.find(
+            (node) => node.id === props.tree.people[0]?.id,
+          );
+          if (first) {
+            void setCenter(first.position.x + 104, first.position.y + 52, {
+              zoom: 0.85,
+              duration: 400,
+            });
+            return;
+          }
         }
-      }
-      void fitView({
-        padding: 0.15,
-        duration: 400,
-        minZoom: window.innerWidth < 700 ? 0.7 : 0.08,
-        maxZoom: 1,
-      });
-    }, 100);
+        void fitView({
+          ...canvasFit(toolbarRef.current, layout.nodes, orientation),
+          duration: firstFit ? 0 : 400,
+          maxZoom: 1,
+        });
+      },
+      firstFit ? 0 : 100,
+    );
     return () => clearTimeout(timer);
-  }, [structureKey, props.branch, props.tree.id, fitView, setCenter]);
+  }, [
+    structureKey,
+    props.branch,
+    props.tree.id,
+    orientation,
+    viewportInitialized,
+    fitView,
+    setCenter,
+  ]);
   useEffect(() => {
     if (!props.focusId) return;
     setActiveFamily(null);
@@ -540,9 +651,32 @@ function Canvas(props: CanvasProps) {
     }, 100);
     return () => clearTimeout(timer);
   }, [props.focusId, setCenter]);
+  const styleLabels: Record<ViewMode, string> = {
+    modern: t("Moderno"),
+    classic: t("Clásico"),
+    parchment: t("Pergamino"),
+    constellation: t("Constelación"),
+    minimal: t("Minimalista"),
+  };
+  const orientationControl = (
+    <label className="family-filter orientation-filter">
+      <LayoutGrid size={14} aria-hidden="true" />
+      <span className="sr-only">{t("Orientación del árbol")}</span>
+      <select
+        value={orientation}
+        onChange={(event) =>
+          props.onOrientationChange(event.target.value as TreeOrientation)
+        }
+      >
+        <option value="vertical">{t("Vertical")}</option>
+        <option value="horizontal">{t("Horizontal")}</option>
+      </select>
+    </label>
+  );
   if (!props.tree.people.length)
     return (
       <div className="empty-tree">
+        <div className="canvas-topline">{orientationControl}</div>
         <span className="empty-illustration">
           <GitBranch size={58} />
         </span>
@@ -555,9 +689,18 @@ function Canvas(props: CanvasProps) {
     );
   return (
     <div
-      className={`canvas-wrap theme-${props.viewMode} ${drag ? "is-dragging" : ""}`}
+      className={`canvas-wrap theme-${props.viewMode} ${["classic", "parchment", "constellation"].includes(props.viewMode) ? "illustrated-tree" : ""} ${zoom < 0.65 ? "zoomed-out" : ""} ${drag ? "is-dragging" : ""}`}
       onKeyDownCapture={(event) => {
-        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        const [backward, forward] =
+          orientation === "horizontal"
+            ? ["ArrowUp", "ArrowDown"]
+            : ["ArrowLeft", "ArrowRight"];
+        if (
+          !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(
+            event.key,
+          )
+        )
+          return;
         const element = (event.target as HTMLElement).closest<HTMLElement>(
           ".react-flow__node-person",
         );
@@ -565,9 +708,10 @@ function Canvas(props: CanvasProps) {
         if (!id) return;
         event.preventDefault();
         event.stopPropagation();
+        if (event.key !== backward && event.key !== forward) return;
         props.onMove(
           selection.has(id) ? selection : new Set([id]),
-          (event.key === "ArrowLeft" ? -1 : 1) * (event.shiftKey ? 64 : 16),
+          (event.key === backward ? -1 : 1) * (event.shiftKey ? 64 : 16),
         );
       }}
       onKeyDown={(event) => {
@@ -616,7 +760,11 @@ function Canvas(props: CanvasProps) {
               setDrag((current) => {
                 const original = current?.originals.get(change.id);
                 return current && original
-                  ? { ...current, dx: change.position!.x - original.x }
+                  ? {
+                      ...current,
+                      dx:
+                        change.position![movementAxis] - original[movementAxis],
+                    }
                   : current;
               });
           }
@@ -642,12 +790,6 @@ function Canvas(props: CanvasProps) {
         nodesConnectable={false}
         edgesFocusable={false}
         elementsSelectable
-        fitView
-        fitViewOptions={{
-          padding: 0.15,
-          minZoom: window.innerWidth < 700 ? 0.7 : 0.08,
-          maxZoom: 1,
-        }}
         minZoom={0.08}
         maxZoom={1.8}
         onNodeClick={(event, node) => {
@@ -705,14 +847,14 @@ function Canvas(props: CanvasProps) {
             zoomable
             nodeColor={(n) =>
               selection.has(n.id) || n.id === props.selected
-                ? "#234d3e"
-                : "#bccbbe"
+                ? "var(--map-active, #234d3e)"
+                : "var(--map-person, #bccbbe)"
             }
-            maskColor="#f7f8f5aa"
+            maskColor="var(--map-mask, #f7f8f5aa)"
           />
         )}
       </ReactFlow>
-      <div className="canvas-topline">
+      <div className="canvas-topline" ref={toolbarRef}>
         <button
           className={`canvas-tag selection-toggle ${selectMode ? "active" : ""}`}
           aria-label={t("Seleccionar varias personas")}
@@ -727,8 +869,9 @@ function Canvas(props: CanvasProps) {
         >
           <MousePointer2 size={14} /> {t("Seleccionar")}
         </button>
+        {orientationControl}
         <label className="family-filter mode-filter">
-          <Palette size={14} />
+          <Palette size={14} aria-hidden="true" />
           <span className="sr-only">{t("Modo de visualización")}</span>
           <select
             value={props.viewMode}
@@ -736,9 +879,11 @@ function Canvas(props: CanvasProps) {
               props.onViewModeChange(event.target.value as ViewMode)
             }
           >
-            <option value="modern">{t("Moderno")}</option>
-            <option value="classic">{t("Clásico")}</option>
-            <option value="minimal">{t("Minimalista")}</option>
+            {viewModes.map((mode) => (
+              <option key={mode} value={mode}>
+                {styleLabels[mode]}
+              </option>
+            ))}
           </select>
         </label>
         {completeLayout.families.length > 0 && (
@@ -768,7 +913,9 @@ function Canvas(props: CanvasProps) {
           </button>
         )}
         {props.tree.people.some(
-          (p) => p.layoutOffset !== undefined || p.layoutPosition !== undefined,
+          (p) =>
+            p[positionKey] !== undefined ||
+            (orientation === "vertical" && p.layoutOffset !== undefined),
         ) && (
           <button
             className="canvas-tag"
@@ -776,7 +923,15 @@ function Canvas(props: CanvasProps) {
               props.onResetLayout();
               setTimeout(
                 () =>
-                  void fitView({ padding: 0.15, maxZoom: 1, duration: 300 }),
+                  void fitView({
+                    padding: canvasFit(
+                      toolbarRef.current,
+                      layout.nodes,
+                      orientation,
+                    ).padding,
+                    maxZoom: 1,
+                    duration: 300,
+                  }),
                 100,
               );
             }}
@@ -852,7 +1007,12 @@ function Canvas(props: CanvasProps) {
           title={t("Ajustar árbol a la pantalla")}
           aria-label={t("Ajustar árbol a la pantalla")}
           onClick={() =>
-            void fitView({ padding: 0.15, duration: 400, maxZoom: 1.1 })
+            void fitView({
+              padding: canvasFit(toolbarRef.current, layout.nodes, orientation)
+                .padding,
+              duration: 400,
+              maxZoom: 1.1,
+            })
           }
         >
           <Maximize2 size={17} />

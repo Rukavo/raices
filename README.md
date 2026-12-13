@@ -6,18 +6,21 @@ Create and explore your family history with an offline desktop application. No a
 
 ## Download and run
 
-Open the [Releases page](https://github.com/Rukavo/raices/releases) and download `Raices-1.6.0-Windows.exe` from the published release assets. Download the executable, rather than GitHub's source ZIP, to use the app without development tools.
+Download [Raices-1.9.0-Windows.exe](https://github.com/Rukavo/raices/releases/download/v1.9.0/Raices-1.9.0-Windows.exe). The [release page](https://github.com/Rukavo/raices/releases/tag/v1.9.0) includes the source code, checksums and third-party notices.
 
 Requires **Windows 10 or 11, 64-bit**. The executable is portable and has no commercial code signature. Double-click it to run; installation is not required. On first launch, a fictional family helps you explore the interface. Select **New tree** to begin your own.
+
+![The example family shown in Parchment style](docs/parchment.png)
 
 ## What you can do
 
 - Edit personal profiles, partial dates, places, photos, education and memories.
 - Link parents, children, siblings and multiple partners; record marriage, partnership or separation.
 - Explore branches, including siblings, or focus on a single family connection.
-- Use modern, classic or minimal styles; pan, zoom and open a minimap.
+- Choose **Modern**, **Classic**, **Parchment**, **Constellation** or **Minimal** under **Display mode**. Parchment frames initials or a portrait in a wax seal. You can zoom, pan and use the minimap in any style.
+- Switch between vertical and horizontal trees. Each view remembers its own positions. In horizontal view, generations run left to right and partners are connected vertically.
 - Add relatives near their related person while preserving existing positions.
-- Select a group with **Ctrl+click**, **Shift+drag**, or **Select**. Drag it horizontally within its generation rows.
+- Select a group with **Ctrl+click**, **Shift+drag**, or **Select**. Drag the group along its generation rows or columns.
 - Save selected people as a separate tree, export them to ZIP or add them to another tree.
 - Keep independent trees in **My trees**; delete a tree using its trash button and confirmation.
 - Import Excel, CSV and Raíces ZIP backups. Valid edits are saved automatically on your device.
@@ -54,13 +57,15 @@ npm run desktop
 npm run package:windows
 ```
 
-Output: `release/windows/Raices-1.6.0-Windows.exe`.
+Output: `release/windows/Raices-1.9.0-Windows.exe`.
 
 For UI checks, run `npm run preview -- --port 4173 --strictPort` in another terminal. Chrome is required:
 
 ```powershell
 npm run test:i18n
 npm run test:arrangement
+npm run test:orientation
+npm run test:styles
 npm run test:collection
 npm run test:interface
 npm run test:desktop
